@@ -66,6 +66,7 @@ aside{flex:1 1 310px}
 .a4 .list{columns:2;column-gap:16px;margin-top:10px}.a4 .res{break-inside:avoid;font-size:12px;padding:3px 4px;border-color:#aaa}.a4 .res small{font-size:11px}.a4 .res u{color:#000}
 .mask{position:fixed;inset:0;z-index:30;background:#252325b3;display:grid;place-items:center;padding:16px}.box{background:#fff;border-radius:10px;padding:20px;width:min(560px,100%);max-height:88vh;overflow:auto}
 .box input{height:44px;width:100%;border:1px solid #a9a6aa;border-radius:5px;padding:0 10px;font-size:16px;background:#fff}.go{height:46px;padding:0 22px;border:0;border-radius:6px;background:var(--red);color:#fff;font-weight:700}.sec{height:46px;padding:0 18px;border:1px solid #a9a6aa;border-radius:6px;background:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
 .nm{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:center;margin:12px 0}
 @media(max-width:760px){header{padding:10px 12px}.right{margin-left:0}.wrap{padding:12px 12px 230px}.grid,.grid.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>.kit{grid-column:1/-1}.pool>b{width:100%}.pool .chip{width:calc(50% - 3px)}nav button{padding:0 11px;font-size:14px}}
 @media print{@page{size:A4;margin:8mm}body{background:#fff}body>*:not(#body){display:none!important}#pbar{display:none!important}#body,.pw{padding:0!important;overflow:visible!important}.a4{width:100%;min-height:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -77,7 +78,7 @@ aside{flex:1 1 310px}
   <div class="day"><button id="prev" aria-label="前の日">‹</button><button id="pick" aria-label="カレンダーで日付を選ぶ"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4h16v14H2zM2 8.500h16M6 1v5M14 1v5"/></svg><span id="dlabel"></span></button><button id="next" aria-label="次の日">›</button><button id="today">今日</button></div>
   <div class="sum" id="sum"></div>
   <div class="right"><button id="inst" hidden>デスクトップに追加</button></div>
-  <div class="right" id="tools" style="margin-left:0"><button id="undo">元に戻す</button><button id="names">表示名</button><label class="b">CSVを取り込む<input type="file" id="csv" multiple accept=".csv,.tsv,.txt" hidden></label></div>
+  <div class="right" id="tools" style="margin-left:0"><button id="undo">1つ前に戻す</button><button id="reset">最初からやり直す</button><button id="names">表示名</button><label class="b">CSVを取り込む<input type="file" id="csv" multiple accept=".csv,.tsv,.txt" hidden></label></div>
 </header>
 <nav id="nav"><button data-v="board">配置</button><button data-v="time">予約タイムライン</button><button data-v="print">A4印刷</button></nav>
 <div id="msg" role="status" hidden></div>
@@ -112,10 +113,11 @@ async function post(action, payload) {
   } catch (e) { throw e.name === 'AbortError' || e instanceof TypeError ? new Error('サーバーにつながりません') : e; } finally { clearTimeout(t); }
 }
 const api = (action, payload) => !GAS ? post(action, payload) : new Promise((ok, ng) => google.script.run.withSuccessHandler((r) => ok(JSON.parse(r))).withFailureHandler((e) => ng(new Error(e.message))).api(code, action, JSON.stringify(payload || {})));
+const savedAt = {};
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const gasStore = {
   get: (keys) => api('get', { keys }), save: (set) => api('save', { set }),
-  watch(keys, cb, err) { let on = true; const f = () => gasStore.get(keys).then((v) => on && keys.forEach((k) => cb(k, v[k] ?? null, true)), (e) => on && err(e)); f(); const t = setInterval(f, 60000); return () => { on = false; clearInterval(t); }; },
+  watch(keys, cb, err) { let on = true; const f = () => { const t0 = Date.now(); return gasStore.get(keys).then((v) => on && keys.forEach((k) => { if (!(savedAt[k] >= t0)) cb(k, v[k] ?? null, true); }), (e) => on && err(e)); }; f(); const t = setInterval(f, 60000); return () => { on = false; clearInterval(t); }; },
 };
 const localStore = {
   all() { try { return JSON.parse(ls.get('haichi') || '{}'); } catch (e) { return {}; } },
@@ -214,6 +216,7 @@ function draw() {
   $('dlabel').textContent = label(day);
   $('sum').innerHTML = `${role === 'edit' ? '' : '<span class="ro">閲覧のみ</span>　'}出勤 <b>${(D.shift || []).length}</b>名　予約 <b>${R.length}</b>組 <b>${R.reduce((s, r) => s + r.p, 0)}</b>名`;
   $('tools').hidden = role !== 'edit'; $('undo').disabled = !undo.length; $('undo').style.opacity = undo.length ? 1 : .5;
+  const any = ['am', 'pm'].some((h) => D.shift && ZONES.some(([z]) => layout(h)[z].length)) || six('am') || six('pm'); $('reset').disabled = !any; $('reset').style.opacity = any ? 1 : .5;
   document.body.className = (role === 'edit' ? 'edit' : 'view') + (sel ? ' picking' : '');
   document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.v === view));
   $('body').innerHTML = view === 'board' ? board() : view === 'time' ? timeline() : printView();
@@ -244,7 +247,7 @@ async function save(k, v) {
   next[k] = v; if (busy[k]) return; busy[k] = true;
   try { while (k in next) { const x = next[k]; delete next[k]; await store.save({ [k]: x }); } }
   catch (e) { delete next[k]; say('保存できませんでした。通信を確認して、もう一度操作してください。（' + (e.message || e.code) + '）', true); }
-  finally { busy[k] = false; }
+  finally { busy[k] = false; savedAt[k] = Date.now(); }
 }
 const savePlace = () => save('place:' + day, D.place);
 function go(d) { day = d; sel = null; undo = []; say(''); load(); }
@@ -265,7 +268,7 @@ function toggle6(h) {
   const on = !six(h), n = on ? 0 : layout(h).f6.length; sel = null;
   undo.push(JSON.stringify(D.place)); if (undo.length > 30) undo.shift();
   D.place = { ...D.place, six: { ...(D.place.six || {}), [h]: on }, ...(on || !D.place[h] ? {} : { [h]: { ...D.place[h], f6: [] } }) };
-  say(n ? '6Fの' + n + '名を未配置に戻しました。間違えたときは「元に戻す」を押してください。' : ''); draw(); savePlace();
+  say(n ? '6Fの' + n + '名を未配置に戻しました。間違えたときは「1つ前に戻す」を押してください。' : ''); draw(); savePlace();
 }
 
 /* ---------- 指・マウスで動かす ---------- */
@@ -401,6 +404,16 @@ $('prev').onclick = () => store && shift(-1); $('next').onclick = () => store &&
 $('pick').onclick = () => store && calendar(day.slice(0, 7));
 $('nav').onclick = (e) => { if (e.target.dataset.v) { view = e.target.dataset.v; sel = null; draw(); } };
 $('undo').onclick = () => { if (undo.length) { D.place = { ...JSON.parse(undo.pop()), nums: D.place.nums }; sel = null; draw(); savePlace(); } };
+function restart(hs) {
+  if (!D.ready) return say('読み込み中です。少し待ってから押してください。');
+  undo.push(JSON.stringify(D.place)); if (undo.length > 30) undo.shift();
+  const q = { ...D.place, six: { ...(D.place.six || {}) } }; hs.forEach((h) => { delete q[h]; delete q.six[h]; });
+  D.place = q; sel = null; say((hs.length > 1 ? '前半と後半' : hs[0] === 'am' ? '前半' : '後半') + 'を全員未配置に戻しました。「1つ前に戻す」で取り消せます。'); draw(); savePlace();
+}
+$('reset').onclick = () => {
+  $('modal').innerHTML = `<div class="box" role="dialog" aria-label="最初からやり直す"><h2>最初からやり直す</h2><p>${label(day)}の配置を消して、全員を「未配置」に戻します。シフト・予約・予算などの入力は消えません。</p><div class="opts"><button class="go" data-r="am,pm">前半・後半とも</button><button class="sec" data-r="am">前半だけ</button><button class="sec" data-r="pm">後半だけ</button><button class="sec" data-r="">やめる</button></div></div>`;
+  $('modal').hidden = false; $('modal').querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { $('modal').hidden = true; if (b.dataset.r) restart(b.dataset.r.split(',')); }; });
+};
 $('names').onclick = () => {
   const L = (D.shift || []).map((p) => p.n);
   $('modal').innerHTML = `<div class="box" role="dialog" aria-label="表示名"><h2>表示名</h2><p>この日の出勤者の呼び名を変えられます。らくシフの名前は変わりません。</p><div class="nm">${L.map((n) => `<label for="k${esc(n)}">${esc(n)}</label><input id="k${esc(n)}" data-nick="${esc(n)}" value="${esc(nick(n))}">`).join('') || 'シフトを取り込むと表示されます。'}</div><button class="go" id="nsave">保存する</button> <button class="sec" id="nclose">閉じる</button></div>`;
