@@ -29,9 +29,10 @@ nav button{height:46px;padding:0 18px;border:0;border-bottom:4px solid transpare
 main{flex:999 1 640px;display:flex;flex-direction:column;gap:14px}
 .card{background:#fff;border-radius:8px;padding:12px 14px 14px}h2{font-size:19px}
 .top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}.top small{color:var(--sub);font-size:14px}
-.pool{flex:1 1 260px;min-height:50px;border:2px dashed #c9c7ca;border-radius:6px;padding:4px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pool.rest{border-color:var(--red)}
+.pool{flex:1 1 100%;min-height:50px;border:2px dashed #c9c7ca;border-radius:6px;padding:4px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pool.rest{border-color:var(--red)}
 .pool .chip{width:116px}
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,2.3fr);gap:8px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,2.3fr);gap:8px}.grid.g6{grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,2.1fr)}
+.six{height:44px;padding:0 16px;border:1px solid var(--red);border-radius:6px;background:#fff;color:var(--red);font-weight:700}.six[aria-pressed=true]{border-color:#a9a6aa;color:var(--ink);font-weight:400}
 .col{display:flex;flex-direction:column;gap:6px}
 .zone{flex:1 0 auto;background:var(--zone);border-radius:6px;padding:7px;display:flex;flex-direction:column;gap:5px;min-height:62px}
 .zone>div{display:flex;justify-content:space-between;font-size:15px}.zone>div span{font-size:12px;color:var(--sub)}
@@ -66,7 +67,7 @@ aside{flex:1 1 310px}
 .mask{position:fixed;inset:0;z-index:30;background:#252325b3;display:grid;place-items:center;padding:16px}.box{background:#fff;border-radius:10px;padding:20px;width:min(560px,100%);max-height:88vh;overflow:auto}
 .box input{height:44px;width:100%;border:1px solid #a9a6aa;border-radius:5px;padding:0 10px;font-size:16px;background:#fff}.go{height:46px;padding:0 22px;border:0;border-radius:6px;background:var(--red);color:#fff;font-weight:700}.sec{height:46px;padding:0 18px;border:1px solid #a9a6aa;border-radius:6px;background:#fff}
 .nm{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:center;margin:12px 0}
-@media(max-width:760px){header{padding:10px 12px}.right{margin-left:0}.wrap{padding:12px 12px 230px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>.kit{grid-column:1/-1}.pool>b{width:100%}.pool .chip{width:calc(50% - 3px)}nav button{padding:0 11px;font-size:14px}}
+@media(max-width:760px){header{padding:10px 12px}.right{margin-left:0}.wrap{padding:12px 12px 230px}.grid,.grid.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>.kit{grid-column:1/-1}.pool>b{width:100%}.pool .chip{width:calc(50% - 3px)}nav button{padding:0 11px;font-size:14px}}
 @media print{@page{size:A4;margin:8mm}body{background:#fff}body>*:not(#body){display:none!important}#pbar{display:none!important}#body,.pw{padding:0!important;overflow:visible!important}.a4{width:100%;min-height:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
@@ -92,7 +93,7 @@ const SPLIT = 17 * 60;      // 前半と後半の切替（17時）
 const STORE = '道頓堀ビル店';
 const MID = [15 * 60, 17 * 60]; // 15時台・16時台の出勤を色分け
 const BIG = 10;             // この人数以上を黄色で表示
-const ZONES = [['info','インフォメ'],['guide','ご案内'],['f1','1F'],['f3','3F'],['f4','4F'],['f7','7F'],['k1','1階'],['k3','3階'],['k4','4階'],['k6','6階'],['kb','B1']];
+const ZONES = [['info','インフォメ'],['guide','ご案内'],['f1','1F'],['f3','3F'],['f4','4F'],['f6','6F'],['f7','7F'],['k1','1階'],['k3','3階'],['k4','4階'],['k6','6階'],['kb','B1']];
 const NUMS = [['yosan','本日の予算'],['yjin','予算 人件費率'],['kyosan','昨日の予算'],['kuri','昨日の売上'],['kjin','昨日の人件費率'],['mjin','人件費率（月次）'],['reji','レジ締め'],['nippo','日報']];
 
 /* ---------- 保存先：公開ページは共有データベース、GASはスプレッドシート、単体で開いたときはこのブラウザ ---------- */
@@ -150,10 +151,13 @@ const mid = (p) => { const a = span(p)[0]; return a >= MID[0] && a < MID[0] + 60
 const yen = (v) => (v == null ? '' : Number(v).toLocaleString('ja-JP')), pct = (v) => (v == null ? '' : (v * 100).toFixed(1) + '%');
 function autoNum(k) { const t = D.sales || {}, y = D.prev || {}; return { yosan: yen(t.y), kyosan: yen(y.y), kuri: yen(y.u), kjin: pct(y.j), mjin: pct(y.m) }[k] || ''; }
 const num = (k) => ((D.place && D.place.nums) || {})[k] || autoNum(k);
+// 6Fは使う日だけ、前半・後半ごとに表示する
+const six = (h) => !!(D.place && D.place.six && D.place.six[h]);
+const zones = (h) => ZONES.filter(([z]) => z !== 'f6' || six(h)), kitchen = ZONES.filter(([z]) => z[0] === 'k');
 function layout(h) {
   const here = (D.shift || []).filter((p) => halves(p).includes(h)), by = {}, out = { pool: [] }, saved = (D.place && D.place[h]) || {}, used = new Set();
   here.forEach((p) => { by[p.n] = p; });
-  ZONES.forEach(([z]) => { out[z] = (saved[z] || []).filter((n) => by[n] && !used.has(n) && used.add(n)).map((n) => by[n]); });
+  ZONES.forEach(([z]) => { out[z] = (z === 'f6' && !six(h) ? [] : saved[z] || []).filter((n) => by[n] && !used.has(n) && used.add(n)).map((n) => by[n]); });
   out.pool = here.filter((p) => !used.has(p.n));
   return out;
 }
@@ -167,10 +171,10 @@ const resRow = (r) => `<div class="res ${r.p >= BIG ? 'big' : ''}"><b>${esc(r.t)
 function seatText(s) { const a = s ? s.split(',') : []; return a.length > 2 && a.every((v, i) => !i || +v === +a[i - 1] + 1) ? a[0] + '〜' + a[a.length - 1] : a.length ? a.join('・') : '席未定'; }
 function board() {
   const half = (h, name) => {
-    const L = layout(h), zone = ([z, l], k) => `<div class="zone ${k ? 'kz' : ''}" data-z="${h}:${z}"><div><b>${l}</b><span>${L[z].length ? L[z].length + '名' : ''}</span></div>${L[z].map(chip(h)).join('')}</div>`, Z = (i) => zone(ZONES[i]);
+    const L = layout(h), zone = ([z, l], k) => `<div class="zone ${k ? 'kz' : ''}" data-z="${h}:${z}"><div><b>${l}</b><span>${L[z].length ? L[z].length + '名' : ''}</span></div>${L[z].map(chip(h)).join('')}</div>`, Z = (k) => zone(ZONES.find(([z]) => z === k));
     const n = ZONES.reduce((s, [z]) => s + L[z].length, 0);
-    return `<section class="card"><div class="top"><h2>${name}</h2><small>配置 ${n}名</small><div class="pool ${L.pool.length ? 'rest' : ''}" data-z="${h}:pool"><b>未配置${L.pool.length ? ' ' + L.pool.length + '名' : ''}</b>${L.pool.length ? L.pool.map(chip(h)).join('') : n ? '全員配置できました' : ''}</div></div>
-    <div class="grid"><div class="col">${Z(0)}${Z(1)}</div><div class="col">${Z(2)}</div><div class="col">${Z(3)}</div><div class="col">${Z(4)}</div><div class="col">${Z(5)}</div><div class="col kit"><b>調理場</b>${ZONES.slice(6).map((z) => zone(z, 1)).join('')}</div></div></section>`;
+    return `<section class="card"><div class="top"><h2>${name}</h2><small>配置 ${n}名</small>${role === 'edit' ? `<button class="six" data-six="${h}" aria-pressed="${six(h)}">${six(h) ? '6Fの使用をやめる' : '6Fを使用'}</button>` : ''}<div class="pool ${L.pool.length ? 'rest' : ''}" data-z="${h}:pool"><b>未配置${L.pool.length ? ' ' + L.pool.length + '名' : ''}</b>${L.pool.length ? L.pool.map(chip(h)).join('') : n ? '全員配置できました' : ''}</div></div>
+    <div class="grid ${six(h) ? 'g6' : ''}"><div class="col">${Z('info')}${Z('guide')}</div>${zones(h).filter(([z]) => z[0] === 'f').map((z) => `<div class="col">${zone(z)}</div>`).join('')}<div class="col kit"><b>調理場</b>${kitchen.map((z) => zone(z, 1)).join('')}</div></div></section>`;
   };
   const v = (D.place && D.place.nums) || {};
   return `<div class="wrap"><main>${D.shift ? half('am', '前半（〜17時）') + half('pm', '後半（17時〜）') : `<section class="card">${D.ready ? 'この日のシフトはまだ取り込まれていません。' : '読み込んでいます…'}</section>`}
@@ -195,10 +199,10 @@ function timeline() {
 function printView() {
   const t = (p) => { const [a, b] = span(p); return esc(nick(p.n)) + ' <span class="' + mid(p) + '" style="white-space:nowrap">' + short(a) + '–' + short(b) + '</span>'; };
   const half = (h, name) => {
-    const L = layout(h), first = [...L.info.map(t), ...(L.guide.length ? ['<b>【ご案内】</b>', ...L.guide.map(t)] : [])], cols = [first, L.f1.map(t), L.f3.map(t), L.f4.map(t), L.f7.map(t)], kit = [];
-    ZONES.slice(6).forEach(([z, l]) => { if (L[z].length) L[z].forEach((p, i) => kit.push([i ? '' : l, t(p)])); });
+    const L = layout(h), first = [...L.info.map(t), ...(L.guide.length ? ['<b>【ご案内】</b>', ...L.guide.map(t)] : [])], fl = zones(h).filter(([z]) => z[0] === 'f'), cols = [first, ...fl.map(([z]) => L[z].map(t))], kit = [];
+    kitchen.forEach(([z, l]) => { if (L[z].length) L[z].forEach((p, i) => kit.push([i ? '' : l, t(p)])); });
     const n = Math.max(4, kit.length, ...cols.map((c) => c.length));
-    return `<table><tr><th style="width:15%">${name}　インフォメ</th><th>1F</th><th>3F</th><th>4F</th><th>7F</th><th style="width:5.5%"></th><th style="width:17%">調理場</th></tr>${Array.from({ length: n }, (_, i) => `<tr>${cols.map((c) => `<td>${c[i] || ''}</td>`).join('')}<td><b>${kit[i] ? kit[i][0] : ''}</b></td><td>${kit[i] ? kit[i][1] : ''}</td></tr>`).join('')}</table>${L.pool.length ? `<div>未配置：${L.pool.map(t).join('、')}</div>` : ''}`;
+    return `<table><tr><th style="width:15%">${name}　インフォメ</th>${fl.map(([, l]) => `<th>${l}</th>`).join('')}<th style="width:5.5%"></th><th style="width:17%">調理場</th></tr>${Array.from({ length: n }, (_, i) => `<tr>${cols.map((c) => `<td>${c[i] || ''}</td>`).join('')}<td><b>${kit[i] ? kit[i][0] : ''}</b></td><td>${kit[i] ? kit[i][1] : ''}</td></tr>`).join('')}</table>${L.pool.length ? `<div>未配置：${L.pool.map(t).join('、')}</div>` : ''}`;
   };
   const R = active(), nums = (a) => '<tr>' + a.map(([k, l]) => `<th>${l}</th><td>${esc(num(k))}</td>`).join('') + '</tr>';
   return `<div class="pw" style="padding:14px;overflow-x:auto"><div id="pbar" style="text-align:center;margin-bottom:12px">${GAS || !window.claude ? '<button class="go" id="doprint">この内容を印刷する</button>' : '<button class="go" id="dopdf">A4のPDFを保存する</button><div style="margin-top:6px">保存したPDFを開いて印刷してください。</div>'}</div><div class="a4"><h1>${label(day)}<span>${STORE}　出勤${(D.shift || []).length}名　予約${R.length}組${R.reduce((s, r) => s + r.p, 0)}名</span></h1>${half('am', '前半')}${half('pm', '後半')}<table>${nums(NUMS.slice(0, 4))}${nums(NUMS.slice(4))}</table><div style="margin-top:4px"><span class="m15">&nbsp;緑&nbsp;</span> 15時台に出勤　<span class="m16">&nbsp;紫&nbsp;</span> 16時台に出勤</div>${blocks()}<div class="list">${R.map(resRow).join('')}</div></div></div>`;
@@ -214,7 +218,7 @@ function draw() {
   document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.v === view));
   $('body').innerHTML = view === 'board' ? board() : view === 'time' ? timeline() : printView();
   $('sheet').hidden = !(sel && view === 'board' && innerWidth <= 760);
-  if (sel) $('sheet').innerHTML = `<b>${esc(nick(sel.n))}：配置先を選んでください</b><div>${ZONES.map(([z, l], i) => `<button data-to="${sel.h}:${z}">${i > 5 ? '調理' : ''}${l}</button>`).join('')}<button data-to="${sel.h}:pool">未配置</button></div>`;
+  if (sel) $('sheet').innerHTML = `<b>${esc(nick(sel.n))}：配置先を選んでください</b><div>${zones(sel.h).map(([z, l]) => `<button data-to="${sel.h}:${z}">${z[0] === 'k' ? '調理' : ''}${l}</button>`).join('')}<button data-to="${sel.h}:pool">未配置</button></div>`;
   if (f && $(f) && $(f) !== document.activeElement) $(f).focus({ preventScroll: true });
 }
 
@@ -256,6 +260,14 @@ function put(h, n, key, before) {
   D.place = { ...D.place, [h]: to }; say(''); draw(); savePlace();
 }
 
+function toggle6(h) {
+  if (!D.ready) return say('読み込み中です。少し待ってから押してください。');
+  const on = !six(h), n = on ? 0 : layout(h).f6.length; sel = null;
+  undo.push(JSON.stringify(D.place)); if (undo.length > 30) undo.shift();
+  D.place = { ...D.place, six: { ...(D.place.six || {}), [h]: on }, ...(on || !D.place[h] ? {} : { [h]: { ...D.place[h], f6: [] } }) };
+  say(n ? '6Fの' + n + '名を未配置に戻しました。間違えたときは「元に戻す」を押してください。' : ''); draw(); savePlace();
+}
+
 /* ---------- 指・マウスで動かす ---------- */
 const at = (x, y) => { const e = document.elementFromPoint(x, y); return { z: e && e.closest('[data-z]'), c: e && e.closest('.chip') }; };
 function lift() { drag.live = true; drag.el.classList.add('lift'); $('ghost').textContent = nick(drag.n); $('ghost').hidden = false; ghost(); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} }
@@ -284,6 +296,7 @@ $('body').addEventListener('click', (e) => {
   if (e.target.id === 'doprint') return print();
   if (e.target.id === 'dopdf') return pdf(e.target);
   if (Date.now() - justDragged < 80 || role !== 'edit') return;
+  const b6 = e.target.closest('[data-six]'); if (b6) return toggle6(b6.dataset.six);
   const c = e.target.closest('.chip'), z = e.target.closest('[data-z]');
   if (sel && z && !(c && c.dataset.h === sel.h && c.dataset.n === sel.n) && !(c && z.dataset.z.split(':')[0] !== sel.h)) return put(sel.h, sel.n, z.dataset.z);
   if (c) sel = sel && sel.h === c.dataset.h && sel.n === c.dataset.n ? null : { h: c.dataset.h, n: c.dataset.n }; else if (sel) sel = null; else return;
