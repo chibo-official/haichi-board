@@ -70,10 +70,11 @@ aside{flex:1 1 310px}
 .jt{display:inline-block;background:#005f86;color:#fff;font-size:12px;font-weight:700;line-height:1.45;border-radius:3px;padding:0 6px;white-space:nowrap}.fl{width:10px;height:12px;vertical-align:-1.500px;margin-right:4px}.isjt{box-shadow:inset 0 0 0 2px #005f86}
 .alist{display:flex;flex-wrap:wrap;gap:6px;max-height:210px;overflow:auto;margin:8px 0 12px;padding:3px}.alist .chip{width:auto;min-width:92px}.arow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}fieldset{border:0;padding:0;margin:0}legend{padding:0 0 4px}
 .rad{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:1px solid #a9a6aa;border-radius:6px}.box .rad input{width:20px;height:20px;margin:0}.aline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #e3e1e4}
+.div7{margin-top:18px;padding-top:12px;border-top:3px solid #252325}.dv{margin-bottom:6px}.a4 .div7{margin-top:10px;padding-top:6px;border-top:2px solid #000;break-inside:avoid}.a4 .dv h2{font-size:14px}.a4 .dv{gap:10px;margin:0}.a4 .dv small{color:#000}.a4 .block{padding:3px 6px;margin:4px 0;font-size:11px}.a4 .block br{display:none}.a4 .block b{margin-right:1em}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .nm{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:center;margin:12px 0}
 @media(max-width:760px){header{padding:10px 12px}.right{margin-left:0}.wrap{padding:12px 12px 230px}.grid,.grid.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>.kit{grid-column:1/-1}.pool>b{width:100%}.pool .chip{width:calc(50% - 3px)}nav button{padding:0 11px;font-size:14px}}
-@media print{@page{size:A4;margin:8mm}body{background:#fff}body>*:not(#body){display:none!important}#pbar{display:none!important}#body,.pw{padding:0!important;overflow:visible!important}.a4{width:100%;min-height:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{@page{size:A4;margin:8mm}body{background:#fff}body>*:not(#body){display:none!important}#pbar{display:none!important}#body,.pw{padding:0!important;overflow:visible!important}.a4{width:calc(733px / var(--pz,1));zoom:var(--pz,1);min-height:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -173,14 +174,21 @@ function layout(h) {
 
 /* ---------- 表示 ---------- */
 const chip = (h) => (p) => { const [a, b] = span(p); return `<button class="chip ${p.p === 'キッチン' ? 'k' : p.p === 'カウンター' ? 'c' : ''} ${mid(p)} ${sel && sel.h === h && sel.n === p.n ? 'on' : ''}" data-h="${h}" data-n="${esc(p.n)}" title="${esc(p.n)}"><b>${esc(nick(p.n))}${p.add ? '<i class="plus">追加</i>' : ''}</b><span><em>${hm(a)}</em>–${hm(b)}</span></button>`; };
-const active = () => (D.res || []).filter((r) => !r.x);
-const blocks = () => (D.res || []).filter((r) => r.x === 2).map((r) => `<div class="block"><b>予約を止めている席があります</b><br>${hm(mins(r.t))}〜${hm(mins(r.t) + r.d)}　${r.s.split(',').length}席</div>`).join('');
+// 7階（CHIBO Diversity）の予約は v:'d'。別枠で表示し、道頓堀ビル店の人数には入れない
+const DIV = '7F Diversity 予約';
+const resOf = (v) => (D.res || []).filter((r) => (r.v === 'd') === (v === 'd'));
+const active = (v) => resOf(v).filter((r) => !r.x);
+const sumP = (R) => R.reduce((q, x) => q + x.p, 0);
+const blocks = (v) => resOf(v).filter((r) => r.x === 2).map((r) => `<div class="block"><b>予約を止めている席があります</b><br>${hm(mins(r.t))}〜${hm(mins(r.t) + r.d)}　${r.s.split(',').length}席</div>`).join('');
 const alert = /アレルギ|allerg|알레르기|过敏|過敏/i;
 const memo = (m) => !m ? '' : alert.test(m) ? `<small class="al">${esc(m)}</small>` : m.length <= 160 ? `<small>${esc(m)}</small>` : view === 'print' ? `<small>${esc(m.slice(0, 120))}…（長いため省略。続きは画面で確認）</small>` : `<details><summary>${esc(m.slice(0, 40))}…（全文を見る）</summary><small>${esc(m)}</small></details>`;
 const isJT = (r) => /japan\s*ticket/i.test(r.w || '');
 const FLAG = '<svg class="fl" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.500 13.500V1" stroke="currentColor" stroke-width="1.600"/><path d="M1.500 1h9.500L8.500 4.250 11 7.500H1.500z" fill="currentColor"/></svg>';
 const resRow = (r) => `<div class="res ${r.p >= BIG ? 'big' : ''} ${isJT(r) ? 'isjt' : ''}"><b>${esc(r.t)}</b><i>${r.p}名</i><span>${isJT(r) ? `<span class="jt">${FLAG}Japan Ticket</span><br>` : ''}${esc(r.n)} 様${r.c ? '（お子様' + r.c + '名）' : ''}${r.a ? `<small class="al">アレルギー等：${esc(r.a)}</small>` : ''}${memo(r.m)}</span><u>${esc(seatText(r.s))}</u></div>`;
-function seatText(s) { const a = s ? s.split(',') : []; return a.length > 2 && a.every((v, i) => !i || +v === +a[i - 1] + 1) ? a[0] + '〜' + a[a.length - 1] : a.length ? a.join('・') : '席未定'; }
+function seatText(s) { const a = s ? s.split(',') : [], k = a.map((v) => v.match(/^(\D*)(\d+)$/)); return a.length > 2 && k.every((m, i) => m && (!i || (k[i - 1] && m[1] === k[i - 1][1] && +m[2] === +k[i - 1][2] + 1))) ? a[0] + '〜' + a[a.length - 1] : a.length ? a.join('・') : '席未定'; }
+const jtSum = (v) => (active(v).some(isJT) ? `<span class="jt">${FLAG}Japan Ticket ${active(v).filter(isJT).length}組</span>` : '');
+const divHead = () => `<div class="top dv"><h2>${DIV}</h2><small>${active('d').length}組 ${sumP(active('d'))}名</small>${jtSum('d')}</div>`;
+const divList = () => (resOf('d').length ? `<section class="div7">${divHead()}${blocks('d')}${active('d').map(resRow).join('') || '予約はありません。'}</section>` : '');
 function board() {
   const half = (h, name) => {
     const L = layout(h), zone = ([z, l], k) => `<div class="zone ${k ? 'kz' : ''}" data-z="${h}:${z}"><div><b>${l}</b><span>${L[z].length ? L[z].length + '名' : ''}</span></div>${L[z].map(chip(h)).join('')}</div>`, Z = (k) => zone(ZONES.find(([z]) => z === k));
@@ -192,10 +200,11 @@ function board() {
   return `<div class="wrap"><main>${D.shift || staff().length ? half('am', '前半（〜17時）') + half('pm', '後半（17時〜）') : `<section class="card">${D.ready ? 'この日のシフトはまだ取り込まれていません。' : '読み込んでいます…'}</section>`}
   <div class="legend"><span><i></i>ホール</span><span><i class="k"></i>キッチン</span><span><i class="c"></i>カウンター</span><span><i class="g15"></i>15時台に出勤</span><span><i class="g16"></i>16時台に出勤</span></div>
   <section class="card"><div class="nums">${NUMS.map(([k, l]) => `<label>${l}${!v[k] && autoNum(k) ? '（CSV）' : ''}<input class="${!v[k] && autoNum(k) ? 'auto' : ''}" id="n_${k}" data-k="${k}" value="${esc(num(k))}" ${role === 'edit' ? '' : 'disabled'} autocomplete="off"></label>`).join('')}</div><small style="color:var(--sub)">予算と売上は税抜です。CSVの値は書き換えられ、空欄に戻すとCSVの値に戻ります。</small></section></main>
-  <aside class="card"><div class="top"><h2>予約</h2>${active().some(isJT) ? `<span class="jt">${FLAG}Japan Ticket ${active().filter(isJT).length}組</span>` : ''}</div>${blocks()}${D.res ? active().map(resRow).join('') || '予約はありません。' : D.ready ? 'この日の予約はまだ取り込まれていません。' : '読み込んでいます…'}</aside></div>`;
+  <aside class="card"><div class="top"><h2>予約</h2>${jtSum()}</div>${blocks()}${D.res ? active().map(resRow).join('') || '予約はありません。' : D.ready ? 'この日の予約はまだ取り込まれていません。' : '読み込んでいます…'}${divList()}</aside></div>`;
 }
-function timeline() {
-  const R = active(); if (!R.length) return `<div class="wrap"><section class="card">${blocks()}表示する予約はありません。</section></div>`;
+const timeline = () => `<div class="wrap">${chart()}${resOf('d').length ? chart('d') : ''}</div>`;
+function chart(v) {
+  const R = active(v), head = v ? divHead() + blocks(v) : ''; if (!R.length) return `<section class="card" style="flex:1 1 100%">${head || blocks()}表示する予約はありません。</section>`;
   const seats = [...new Set(R.flatMap((r) => (r.s ? r.s.split(',') : ['席未定'])))].sort((a, b) => (a === '席未定') - (b === '席未定') || a.localeCompare(b, 'ja', { numeric: true }));
   const from = Math.min(11, ...R.map((r) => Math.floor(mins(r.t) / 60))), to = Math.max(23, ...R.map((r) => Math.ceil((mins(r.t) + r.d) / 60))), hs = Array.from({ length: to - from }, (_, i) => from + i), W = (to - from) * 60;
   const lanes = {}, bars = [];
@@ -204,9 +213,9 @@ function timeline() {
     for (let q = i; q <= j; q++) key(q, lane).push([a, b]); bars.push({ r, a, i, j, lane }); }); });
   const depth = seats.map((_, i) => Math.max(1, ...bars.filter((b) => b.i <= i && b.j >= i).map((b) => b.lane + 1))), top = [0]; depth.forEach((d, i) => top.push(top[i] + d * 54));
   const g = `style="grid-template-columns:90px repeat(${hs.length},minmax(0,1fr))"`, cnt = (f) => hs.map((h) => `<span><b>${f(h * 60)}</b>名</span>`).join('');
-  return `<div class="wrap"><section class="card" style="flex:1 1 100%"><div class="tl"><div class="tlin"><div class="hr" ${g}><span></span>${hs.map((h) => `<span>${h}時</span>`).join('')}<span>来店予定</span>${cnt((t) => R.filter((r) => mins(r.t) >= t && mins(r.t) < t + 60).reduce((s, r) => s + r.p, 0))}<span>出勤人数</span>${cnt((t) => staff().filter((p) => { const [a, b] = span(p); return a <= t && t < b; }).length)}</div>
+  return `<section class="card" style="flex:1 1 100%">${head}<div class="tl"><div class="tlin"><div class="hr" ${g}><span></span>${hs.map((h) => `<span>${h}時</span>`).join('')}<span>来店予定</span>${cnt((t) => R.filter((r) => mins(r.t) >= t && mins(r.t) < t + 60).reduce((s, r) => s + r.p, 0))}${v ? '' : '<span>出勤人数</span>' + cnt((t) => staff().filter((p) => { const [a, b] = span(p); return a <= t && t < b; }).length)}</div>
   <div style="display:grid;grid-template-columns:90px minmax(0,1fr)"><div>${seats.map((s, i) => `<div class="row" style="height:${depth[i] * 54}px">${esc(s)}</div>`).join('')}</div><div class="rows" style="background:repeating-linear-gradient(to right,#e0dee1 0 1px,transparent 1px ${100 / hs.length}%)">${top.slice(0, -1).map((y) => `<div style="position:absolute;left:0;right:0;top:${y}px;border-top:1px solid #d3d1d4"></div>`).join('')}${bars.map(({ r, a, i, j, lane }) => `<div class="bar ${r.p >= BIG ? 'y' : /食べログ/.test(r.w) ? 't' : /Google/.test(r.w) ? '' : 's'}" style="left:${(a - from * 60) / W * 100}%;width:calc(${r.d / W * 100}% - 2px);top:${top[i] + lane * 54 + 3}px;height:${i === j ? 48 : top[j + 1] - top[i] - 6}px" title="${esc(r.n)} 様 ${r.p}名${isJT(r) ? '　Japan Ticket' : ''}"><b>${isJT(r) ? `<span class="jt" aria-label="Japan Ticket">${FLAG}JT</span> ` : ''}${esc(r.n)} 様 ${r.p}名</b>${hm(a)}–${hm(a + r.d)}</div>`).join('')}</div></div></div></div>
-  <div class="legend" style="margin-top:12px"><span><i class="k"></i>食べログ</span><span><i class="c"></i>Google</span><span><i style="background:#e9e7ea"></i>その他</span><span><i style="background:#ffee8c"></i>${BIG}名様以上</span><span><span class="jt">${FLAG}JT</span> Japan Ticket</span><span>出勤人数は休憩中の方を含みます。</span></div></section></div>`;
+  ${v ? '' : `<div class="legend" style="margin-top:12px"><span><i class="k"></i>食べログ</span><span><i class="c"></i>Google</span><span><i style="background:#e9e7ea"></i>その他</span><span><i style="background:#ffee8c"></i>${BIG}名様以上</span><span><span class="jt">${FLAG}JT</span> Japan Ticket</span><span>出勤人数は休憩中の方を含みます。</span></div>`}</section>`;
 }
 function printView() {
   const t = (p) => { const [a, b] = span(p); return esc(nick(p.n)) + (p.add ? '<small>（追加）</small>' : '') + ' <span class="' + mid(p) + '" style="white-space:nowrap">' + short(a) + '–' + short(b) + '</span>'; };
@@ -217,19 +226,26 @@ function printView() {
     return `<table><tr><th style="width:15%">${name}　インフォメ</th>${fl.map(([, l]) => `<th>${l}</th>`).join('')}<th style="width:5.5%"></th><th style="width:17%">調理場</th></tr>${Array.from({ length: n }, (_, i) => `<tr>${cols.map((c) => `<td>${c[i] || ''}</td>`).join('')}<td><b>${kit[i] ? kit[i][0] : ''}</b></td><td>${kit[i] ? kit[i][1] : ''}</td></tr>`).join('')}</table>${L.pool.length ? `<div>未配置：${L.pool.map(t).join('、')}</div>` : ''}`;
   };
   const R = active(), nums = (a) => '<tr>' + a.map(([k, l]) => `<th>${l}</th><td>${esc(num(k))}</td>`).join('') + '</tr>';
-  return `<div class="pw" style="padding:14px;overflow-x:auto"><div id="pbar" style="text-align:center;margin-bottom:12px">${GAS || !window.claude ? '<button class="go" id="doprint">この内容を印刷する</button>' : '<button class="go" id="dopdf">A4のPDFを保存する</button><div style="margin-top:6px">保存したPDFを開いて印刷してください。</div>'}</div><div class="a4"><h1>${label(day)}<span>${STORE}　出勤${staff().length}名　予約${R.length}組${R.reduce((s, r) => s + r.p, 0)}名</span></h1>${half('am', '前半')}${half('pm', '後半')}<table>${nums(NUMS.slice(0, 4))}${nums(NUMS.slice(4))}</table><div style="margin-top:4px"><span class="m15">&nbsp;緑&nbsp;</span> 15時台に出勤　<span class="m16">&nbsp;紫&nbsp;</span> 16時台に出勤</div>${blocks()}<div class="list">${R.map(resRow).join('')}</div></div></div>`;
+  return `<div class="pw" style="padding:14px;overflow-x:auto"><div id="pbar" style="text-align:center;margin-bottom:12px">${GAS || !window.claude ? '<button class="go" id="doprint">この内容を印刷する</button>' : '<button class="go" id="dopdf">A4のPDFを保存する</button><div style="margin-top:6px">保存したPDFを開いて印刷してください。</div>'}</div><div class="a4"><h1>${label(day)}<span>${STORE}　出勤${staff().length}名　予約${R.length}組${R.reduce((s, r) => s + r.p, 0)}名</span></h1>${half('am', '前半')}${half('pm', '後半')}<table>${nums(NUMS.slice(0, 4))}${nums(NUMS.slice(4))}</table><div style="margin-top:4px"><span class="m15">&nbsp;緑&nbsp;</span> 15時台に出勤　<span class="m16">&nbsp;紫&nbsp;</span> 16時台に出勤</div>${blocks()}<div class="list">${R.map(resRow).join('')}</div>${resOf('d').length ? `<div class="div7">${divHead()}${blocks('d')}<div class="list">${active('d').map(resRow).join('') || '予約はありません。'}</div></div>` : ''}</div></div>`;
 }
 const label = (d) => { const x = new Date(d + 'T00:00'); return (x.getMonth() + 1) + '月' + x.getDate() + '日（' + '日月火水木金土'[x.getDay()] + '）'; };
+// A4の1枚に収まる大きさを求める（小さくしすぎない。78%でも入らない日は2枚になる）
+function fit() {
+  const a = document.querySelector('.a4'), c = a.style.cssText; let z = 1;
+  for (; z > .78; z -= .02) { a.style.cssText = `width:${733 / z}px;min-height:0;padding:0`; if (a.getBoundingClientRect().height * z <= 1045) break; }
+  a.style.cssText = c; a.style.setProperty('--pz', z.toFixed(2));
+}
 function draw() {
   const R = active();
   dirty = false; const f = document.activeElement && document.activeElement.id;
   $('dlabel').textContent = label(day);
-  $('sum').innerHTML = `${role === 'edit' ? '' : '<span class="ro">閲覧のみ</span>　'}出勤 <b>${staff().length}</b>名　予約 <b>${R.length}</b>組 <b>${R.reduce((s, r) => s + r.p, 0)}</b>名`;
+  $('sum').innerHTML = `${role === 'edit' ? '' : '<span class="ro">閲覧のみ</span>　'}出勤 <b>${staff().length}</b>名　予約 <b>${R.length}</b>組 <b>${R.reduce((s, r) => s + r.p, 0)}</b>名${resOf('d').length ? `　7F <b>${active('d').length}</b>組 <b>${sumP(active('d'))}</b>名` : ''}`;
   $('tools').hidden = role !== 'edit'; $('undo').disabled = !undo.length; $('undo').style.opacity = undo.length ? 1 : .5;
   const any = ['am', 'pm'].some((h) => staff().length && ZONES.some(([z]) => layout(h)[z].length)) || six('am') || six('pm'); $('reset').disabled = !any; $('reset').style.opacity = any ? 1 : .5;
   document.body.className = (role === 'edit' ? 'edit' : 'view') + (sel ? ' picking' : '');
   document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.v === view));
   $('body').innerHTML = view === 'board' ? board() : view === 'time' ? timeline() : printView();
+  if (view === 'print') fit();
   $('sheet').hidden = !(sel && view === 'board' && innerWidth <= 760);
   if (sel) $('sheet').innerHTML = `<b>${esc(nick(sel.n))}：配置先を選んでください</b><div>${zones(sel.h).map(([z, l]) => `<button data-to="${sel.h}:${z}">${z[0] === 'k' ? '調理' : ''}${l}</button>`).join('')}<button data-to="${sel.h}:pool">未配置</button></div>`;
   if (f && $(f) && $(f) !== document.activeElement) $(f).focus({ preventScroll: true });
@@ -358,8 +374,8 @@ const okT = (t) => /^\d{1,2}:\d{2}$/.test(t);
 function webNote(r) {
   const web = (r['ネット予約ノート'] || '').trim(), pick = (re) => { const m = web.match(re); return m ? m[1].trim() : ''; };
   if (/japan\s*ticket/i.test(r['予約サイト'])) {
-    const alg = pick(/アレルギー[^\n:：]*[:：]([^\n]*)/), drink = pick(/飲み放題[^\n:：]*[:：]([^\n]*)/), sum = pick(/合計金額[:：]\s*([^\n]*)/), no = /^(なし|無し?|ない|ありません|特になし|no|none|nothing|nil|n\/?a|없음|없습니다|无|無|没有|沒有|x|-|ー)?[.。]?$/i;
-    return { alg: no.test(alg) ? '' : alg, want: [sum && (/事前決済/.test(sum) ? '事前決済済み ' + sum.replace(/事前決済済み/, '').trim() : '合計金額 ' + sum), no.test(drink) ? '' : '飲み放題（現地決済） ' + drink].filter(Boolean).join('\n') };
+    const alg = pick(/アレルギー[^\n:：]*[:：]([\s\S]*?)(?:\n\s*\n|$)/), drink = pick(/飲み放題[^\n:：]*[:：]([^\n]*)/), plan = r['コース名(店舗)'] ? '' : pick(/コース名[:：]\s*([^\n]*)/), sum = pick(/合計金額[:：]\s*([^\n]*)/), no = /^(なし|無し?|ない|ありません|特になし|no|none|nothing|nil|n\/?a|없음|없습니다|无|無|没有|沒有|x|-|ー)?[.。]?$/i;
+    return { alg: no.test(alg) ? '' : alg, want: [plan, sum && (/事前決済/.test(sum) ? '事前決済済み ' + sum.replace(/事前決済済み/, '').trim() : '合計金額 ' + sum), no.test(drink) ? '' : '飲み放題（現地決済） ' + drink].filter(Boolean).join('\n') };
   }
   if (web.includes('ご要望:')) return { want: web.split('ご要望:')[1].trim(), alg: '' };
   return { want: /^Google/.test(r['予約サイト']) || /^予約(者姓|No)/.test(web) ? '' : web, alg: '' };
@@ -372,10 +388,13 @@ function toDays(t) {
       const L = (days[d] = days[d] || []), same = L.find((p) => p.n === n); if (same) { if (s < same.s) same.s = s; if (e > same.e) same.e = e; } else L.push({ n, p: r['ポジション'], s, e }); });
   } else if (H.includes('予約年月日') && H.includes('予約時間')) {
     kind = 'res';
-    if (rows.some((r) => r['店舗'] && !r['店舗'].includes(STORE))) throw new Error(STORE + '以外の予約が入っています。');
+    const isDiv = (r) => /diversity/i.test(r['店舗'] || '');
+    if (rows.some((r) => r['店舗'] && !r['店舗'].includes(STORE) && !isDiv(r))) throw new Error(STORE + 'とCHIBO Diversity以外の予約が入っています。');
+    if (new Set(rows.map(isDiv)).size > 1) throw new Error('道頓堀ビル店とDiversityの予約が混ざっています。店舗ごとに分けて出力してください。');
+    if (rows.length && isDiv(rows[0])) kind = 'div';
     rows.forEach((r) => { const d = dkey(r['予約年月日']); if (!d || !okT(r['予約時間'])) return bad++;
       const { want, alg } = webNote(r), course = r['コース名(店舗)'] && r['コース名(店舗)'] !== '席のみ' ? r['コース名(店舗)'] : '';
-      (days[d] = days[d] || []).push({ t: r['予約時間'].padStart(5, '0'), d: +r['予約滞在時間'] || 90, p: +r['予約人数'] || 0, c: +r['予約人数(子供)'] || 0, s: r['席名'], n: who(r), w: r['予約ステータスコード'] === '旅行会社' ? '旅行会社' : r['予約サイト'], a: noTel([r['アレルギー'], alg].filter(Boolean).join('／')), m: noTel([r['勤務先'], course, r['予約ノート'], want].filter(Boolean).join('\n')), x: /キャンセル|ノーショウ/.test(r['予約ステータスコード']) ? 1 : +r['予約滞在時間'] >= 600 && r['席名'].split(',').length >= 10 ? 2 : 0 }); });
+      (days[d] = days[d] || []).push({ t: r['予約時間'].padStart(5, '0'), d: +r['予約滞在時間'] || 90, p: +r['予約人数'] || 0, c: +r['予約人数(子供)'] || 0, s: r['席名'], n: who(r), w: r['予約ステータスコード'] === '旅行会社' ? '旅行会社' : r['予約サイト'], a: noTel([r['アレルギー'], alg].filter(Boolean).join('／')), m: noTel([r['勤務先'], course, r['予約ノート'], want].filter(Boolean).join('\n')), x: /キャンセル|ノーショウ/.test(r['予約ステータスコード']) ? 1 : +r['予約滞在時間'] >= 600 && r['席名'].split(',').length >= 10 || (kind === 'div' && +r['予約滞在時間'] >= 300 && +r['予約人数'] <= 1 && r['席名'].split(',').length >= 9) ? 2 : 0, ...(kind === 'div' ? { v: 'd' } : {}) }); });
     Object.values(days).forEach((L) => L.sort((a, b) => a.t.localeCompare(b.t) || a.s.localeCompare(b.s)));
   } else if (H.includes('営業日') && H.includes('売上実績')) {
     kind = 'sales'; const f = (x) => (x === '' || x == null || isNaN(x) ? null : +x);
@@ -388,12 +407,16 @@ function toDays(t) {
 }
 async function importText(text, tell) {
   const r = toDays(text), set = {}; Object.entries(r.days).forEach(([d, v]) => { set[r.kind + ':' + d] = v; });
+  if (r.kind === 'res' || r.kind === 'div') { // 同じ日の、もう一方の店舗の予約は残す
+    const K = Object.keys(r.days), old = await store.get(K.map((d) => 'res:' + d)), dv = r.kind === 'div';
+    K.forEach((d) => { delete set['div:' + d]; set['res:' + d] = [...r.days[d], ...(old['res:' + d] || []).filter((x) => (x.v === 'd') !== dv)]; });
+  }
   if (r.kind !== 'sales') {
     const M = [...new Set(Object.keys(r.days).map((d) => 'cal:' + d.slice(0, 7)))], C = await store.get(M);
-    M.forEach((m) => { const c = { ...(C[m] || {}) }; Object.entries(r.days).filter(([d]) => 'cal:' + d.slice(0, 7) === m).forEach(([d, v]) => { const L = v.filter((x) => !x.x); c[d] = { ...(c[d] || {}), ...(r.kind === 'shift' ? { s: v.length } : { g: L.length, p: L.reduce((q, x) => q + x.p, 0), b: v.some((x) => x.x === 2) ? 1 : 0 }) }; }); set[m] = c; });
+    M.forEach((m) => { const c = { ...(C[m] || {}) }; Object.entries(r.days).filter(([d]) => 'cal:' + d.slice(0, 7) === m).forEach(([d, v]) => { const L = v.filter((x) => !x.x); c[d] = { ...(c[d] || {}), ...(r.kind === 'shift' ? { s: v.length } : r.kind === 'div' ? { dp: sumP(L) } : { g: L.length, p: L.reduce((q, x) => q + x.p, 0), b: v.some((x) => x.x === 2) ? 1 : 0 }) }; }); set[m] = c; });
   }
   await store.save(set, tell);
-  return `${{ shift: 'シフト', res: '予約', sales: '売上' }[r.kind]}を取り込みました：${label(r.first)}〜${label(r.last)}　${r.n}件${r.bad ? '（読めなかった行 ' + r.bad + '件）' : ''}`;
+  return `${{ shift: 'シフト', res: '予約', div: '7F Diversityの予約', sales: '売上' }[r.kind]}を取り込みました：${label(r.first)}〜${label(r.last)}　${r.n}件${r.bad ? '（読めなかった行 ' + r.bad + '件）' : ''}`;
 }
 $('csv').addEventListener('change', async (e) => {
   const out = [], files = [...e.target.files]; let err = false; e.target.value = ''; if (!store || role !== 'edit') return;
@@ -406,7 +429,7 @@ async function calendar(m) {
   calM = m; const [y, mo] = m.split('-').map(Number), first = new Date(y, mo - 1, 1), n = new Date(y, mo, 0).getDate(), now = iso(new Date());
   const show = (C) => {
     let h = ''; for (let i = 0; i < first.getDay(); i++) h += '<span></span>';
-    for (let i = 1; i <= n; i++) { const d = m + '-' + String(i).padStart(2, '0'), c = C && C[d], w = (first.getDay() + i - 1) % 7; h += `<button data-d="${d}" class="${c && (c.s || c.g || c.b) ? '' : 'none'} ${d === now ? 'now' : ''} ${d === day ? 'cur' : ''}" aria-label="${label(d)}"><strong class="${w ? (w === 6 ? 'sat' : '') : 'sun'}">${i}</strong>${c && c.s ? `<span>出勤${c.s}</span>` : ''}${c && c.b ? '<span>予約停止</span>' : c && c.g ? `<span>予約${c.p}名</span>` : ''}</button>`; }
+    for (let i = 1; i <= n; i++) { const d = m + '-' + String(i).padStart(2, '0'), c = C && C[d], w = (first.getDay() + i - 1) % 7; h += `<button data-d="${d}" class="${c && (c.s || c.g || c.b || c.dp) ? '' : 'none'} ${d === now ? 'now' : ''} ${d === day ? 'cur' : ''}" aria-label="${label(d)}"><strong class="${w ? (w === 6 ? 'sat' : '') : 'sun'}">${i}</strong>${c && c.s ? `<span>出勤${c.s}</span>` : ''}${c && c.b ? '<span>予約停止</span>' : c && c.g ? `<span>予約${c.p}名</span>` : ''}${c && c.dp ? `<span>7F ${c.dp}名</span>` : ''}</button>`; }
     $('modal').innerHTML = `<div class="box cal" role="dialog" aria-label="カレンダー"><div class="calh"><button class="sec" data-m="-1" aria-label="前の月">‹</button><h2>${y}年${mo}月</h2><button class="sec" data-m="1" aria-label="次の月">›</button></div><div class="calg">${[...'日月火水木金土'].map((w, i) => `<b class="${i ? (i === 6 ? 'sat' : '') : 'sun'}">${w}</b>`).join('')}${h}</div><p style="text-align:right;margin:12px 0 0"><button class="sec" data-m="0">閉じる</button></p></div>`; $('modal').hidden = false;
   };
   show(null);
