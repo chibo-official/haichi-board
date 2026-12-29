@@ -73,7 +73,11 @@ aside{flex:1 1 310px}
 .div7{margin-top:18px;padding-top:12px;border-top:3px solid #252325}.dv{margin-bottom:6px}.a4 .div7{margin-top:10px;padding-top:6px;border-top:2px solid #000;break-inside:avoid}.a4 .dv h2{font-size:14px}.a4 .dv{gap:10px;margin:0}.a4 .dv small{color:#000}.a4 .block{padding:3px 6px;margin:4px 0;font-size:11px}.a4 .block br{display:none}.a4 .block b{margin-right:1em}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .nm{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:center;margin:12px 0}
-@media(max-width:760px){header{padding:10px 12px}.right{margin-left:0}.wrap{padding:12px 12px 230px}.grid,.grid.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>.kit{grid-column:1/-1}.pool>b{width:100%}.pool .chip{width:calc(50% - 3px)}nav button{padding:0 11px;font-size:14px}}
+main.vs{flex:1 1 100%;max-width:900px;margin:0 auto}.vhead{position:sticky;top:0;z-index:5;background:#fff;border-radius:8px;box-shadow:0 2px 8px #0002;padding:10px 14px;display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;font-size:15px}.vhead b{font-size:22px}.vhint{margin:0;font-size:13px}
+.vr{display:grid;grid-template-columns:62px minmax(0,1fr) 112px;gap:10px;align-items:center;padding:10px 8px;border-bottom:1px solid #d3d1d4}.vr.big,.vr.isjt{border-radius:5px;margin-bottom:3px}.vt b{display:block;font-size:19px;line-height:1.2}.vt span{font-size:16px}.vn b{font-size:17px;overflow-wrap:anywhere}.vn u{text-decoration:none;display:block;font-size:14px}.vn small{display:block;font-size:13px;white-space:pre-line;overflow-wrap:anywhere}.vn summary{font-size:13px;padding:8px 0;cursor:pointer}
+.vb{height:64px;width:100%;border:2px solid var(--red);border-radius:8px;background:#fff;color:var(--red);font-size:18px;font-weight:700;line-height:1.2;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.vb span{display:block;font-size:12px}.vb[aria-pressed=true]{background:#1f7a3d;border-color:#1f7a3d;color:#fff}.vr.done:not(.big){background:#eaf4ed}
+.other{border:2px solid var(--red);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:760px){header{padding:10px 12px}.right{margin-left:0}.wrap{padding:12px 12px 230px}.grid,.grid.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>.kit{grid-column:1/-1}.pool>b{width:100%}.pool .chip{width:calc(50% - 3px)}nav{padding:0 2px}nav button{padding:0 4px;font-size:13px;flex:1 1 auto;white-space:nowrap}.vr{grid-template-columns:54px minmax(0,1fr) 96px;gap:8px;padding:10px 4px}}
 @media print{@page{size:A4;margin:8mm}body{background:#fff}body>*:not(#body){display:none!important}#pbar{display:none!important}#body,.pw{padding:0!important;overflow:visible!important}.a4{width:calc(733px / var(--pz,1));zoom:var(--pz,1);min-height:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
@@ -85,7 +89,7 @@ aside{flex:1 1 310px}
   <div class="right"><button id="inst" hidden>デスクトップに追加</button></div>
   <div class="right" id="tools" style="margin-left:0"><button id="add">人員追加</button><button id="undo">1つ前に戻す</button><button id="reset">最初からやり直す</button><button id="names">表示名</button><label class="b">CSVを取り込む<input type="file" id="csv" multiple accept=".csv,.tsv,.txt" hidden></label></div>
 </header>
-<nav id="nav"><button data-v="board">配置</button><button data-v="time">予約タイムライン</button><button data-v="print">A4印刷</button></nav>
+<nav id="nav"><button data-v="board">配置</button><button data-v="visit">来店チェック</button><button data-v="time">予約タイムライン</button><button data-v="print">A4印刷</button></nav>
 <div id="msg" role="status" hidden></div>
 <div id="body"></div>
 <div id="sheet" hidden></div>
@@ -121,7 +125,7 @@ const api = (action, payload) => !GAS ? post(action, payload) : new Promise((ok,
 const savedAt = {};
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const gasStore = {
-  get: (keys) => api('get', { keys }), save: (set) => api('save', { set }),
+  get: (keys) => api('get', { keys }), save: (set) => api('save', { set }), visit: (d, q) => api('visit', { day: d, ...q }),
   watch(keys, cb, err) { let on = true; const f = () => { const t0 = Date.now(); return gasStore.get(keys).then((v) => on && keys.forEach((k) => { if (!(savedAt[k] >= t0)) cb(k, v[k] ?? null, true); }), (e) => on && err(e)); }; f(); const t = setInterval(f, 60000); return () => { on = false; clearInterval(t); }; },
 };
 const localStore = {
@@ -139,10 +143,13 @@ const dbStore = (db) => {
     watch(keys, cb, err) { const u = keys.map((k) => ref(k).onSnapshot((d) => cb(k, d.exists ? d.data().v : null, !d.metadata.fromCache), err)); return () => u.forEach((f) => f()); } };
 };
 
+// GAS以外の保存先：1日分を読み直してから、その予約だけを書きかえる
+async function visitLocal(d, q) { const k = 'visit:' + d, m = { ...((await store.get([k]))[k] || {}) }; (q.drop || []).forEach((x) => delete m[x]); if (!q.on) delete m[q.id]; else m[q.id] = m[q.id] || q.at; await store.save({ [k]: m }); return m; }
+
 /* ---------- 状態 ---------- */
 const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const plus = (d, n) => { const x = new Date(d + 'T00:00'); x.setDate(x.getDate() + n); return iso(x); };
-const blank = () => ({ shift: null, res: null, place: {}, sales: null, prev: null, nick: (typeof D === 'object' && D && D.nick) || {}, ready: false, got: 0 });
+const blank = () => ({ shift: null, res: null, visit: {}, place: {}, sales: null, prev: null, nick: (typeof D === 'object' && D && D.nick) || {}, ready: false, got: 0 });
 let D = null, day = iso(new Date()), view = 'board', sel = null, drag = null, undo = [], stop = null, dirty = false, late = 0, calM = '';
 D = blank();
 const mins = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
@@ -217,6 +224,42 @@ function chart(v) {
   <div style="display:grid;grid-template-columns:90px minmax(0,1fr)"><div>${seats.map((s, i) => `<div class="row" style="height:${depth[i] * 54}px">${esc(s)}</div>`).join('')}</div><div class="rows" style="background:repeating-linear-gradient(to right,#e0dee1 0 1px,transparent 1px ${100 / hs.length}%)">${top.slice(0, -1).map((y) => `<div style="position:absolute;left:0;right:0;top:${y}px;border-top:1px solid #d3d1d4"></div>`).join('')}${bars.map(({ r, a, i, j, lane }) => `<div class="bar ${r.p >= BIG ? 'y' : /食べログ/.test(r.w) ? 't' : /Google/.test(r.w) ? '' : 's'}" style="left:${(a - from * 60) / W * 100}%;width:calc(${r.d / W * 100}% - 2px);top:${top[i] + lane * 54 + 3}px;height:${i === j ? 48 : top[j + 1] - top[i] - 6}px" title="${esc(r.n)} 様 ${r.p}名${isJT(r) ? '　Japan Ticket' : ''}"><b>${isJT(r) ? `<span class="jt" aria-label="Japan Ticket">${FLAG}JT</span> ` : ''}${esc(r.n)} 様 ${r.p}名</b>${hm(a)}–${hm(a + r.d)}</div>`).join('')}</div></div></div></div>
   ${v ? '' : `<div class="legend" style="margin-top:12px"><span><i class="k"></i>食べログ</span><span><i class="c"></i>Google</span><span><i style="background:#e9e7ea"></i>その他</span><span><i style="background:#ffee8c"></i>${BIG}名様以上</span><span><span class="jt">${FLAG}JT</span> Japan Ticket</span><span>出勤人数は休憩中の方を含みます。</span></div>`}</section>`;
 }
+/* ---------- 来店チェック ---------- */
+// 予約IDで覚える。IDのない古い取り込み分は、時刻とお名前で覚える
+const visitIds = () => { const m = new Map(), c = {}; (D.res || []).forEach((r) => { const k = [r.v || '', r.t, r.n].join('|').slice(0, 70); c[k] = (c[k] || 0) + 1; m.set(r, [...(r.i ? ['i' + r.i] : []), k + (c[k] > 1 ? '#' + c[k] : '')]); }); return m; };
+const pend = {}, bad = {}, tapped = {}; let chain = Promise.resolve();
+const cameAt = (ids) => { const k = ids.find((x) => day + x in pend); return k ? pend[day + k] : ids.map((x) => (D.visit || {})[x]).find(Boolean) || ''; };
+function visitView() {
+  const ids = visitIds(), now = iso(new Date()), row = (r) => {
+    const id = ids.get(r), at = cameAt(id), ng = bad[day + id[0]];
+    return `<div class="vr ${at ? 'done' : ''} ${r.p >= BIG ? 'big' : ''} ${isJT(r) ? 'isjt' : ''}"><div class="vt"><b>${esc(r.t)}</b><span>${r.p}名</span></div><div class="vn">${isJT(r) ? `<span class="jt">${FLAG}Japan Ticket</span><br>` : ''}<b>${esc(r.n)} 様</b>${r.c ? '（お子様' + r.c + '名）' : ''}<u>席 ${esc(seatText(r.s))}</u>${r.a ? `<small class="al">アレルギー等：${esc(r.a)}</small>` : ''}${memo(r.m)}${ng ? '<small class="al" role="alert">保存できませんでした。もう一度押してください。</small>' : ''}</div><button class="vb" id="v_${esc(id[0])}" data-vi="${esc(id[0])}" aria-pressed="${!!at}" aria-label="${esc(r.t + ' ' + r.n)} 様 ご来店">${at ? `✓ ${esc(at)}<span>ご来店済み</span>` : 'ご来店'}</button></div>`;
+  };
+  const sec = (v) => { const R = active(v), C = R.filter((r) => cameAt(ids.get(r))); return { R, C, h: `<b>${C.length}</b>／${R.length}組　<b>${sumP(C)}</b>／${sumP(R)}名` }; }, m = sec(), d = sec('d');
+  if (!D.res && !D.ready) return '<div class="wrap"><main class="vs"><section class="card">読み込んでいます…</section></main></div>';
+  return `<div class="wrap"><main class="vs">${day !== now ? `<section class="card other"><b>${label(day)}の予約を表示しています。今日ではありません。</b><button class="go" id="vtoday">今日を開く</button></section>` : ''}
+  <div class="vhead"><span>ご来店 ${m.h}</span>${resOf('d').length ? `<span>7F ${d.h}</span>` : ''}</div><p class="vhint">「ご来店」を1回押すと、時刻が入ります。間違えたときは、もう一度押すと取り消せます。</p>
+  <section class="card">${blocks()}${m.R.map(row).join('') || 'この日の予約はありません。'}</section>
+  ${resOf('d').length ? `<section class="card">${divHead()}${blocks('d')}${d.R.map(row).join('') || '予約はありません。'}</section>` : ''}</main></div>`;
+}
+function arrive(id) {
+  if (!D.ready) return say('読み込み中です。少し待ってから押してください。');
+  const k = day + id, t = Date.now(); if (t - (tapped[k] || 0) < 700) return; tapped[k] = t; // 2度押しで取り消されないようにする
+  const ids = [...visitIds().values()].find((x) => x[0] === id); if (!ids) return;
+  const d = day, n = new Date(), on = !cameAt(ids), at = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'), mine = {}, q = { id, on, at, drop: ids.slice(1) };
+  pend[k] = on ? at : ''; pend['#' + k] = mine; delete bad[k]; draw();
+  chain = chain.then(async () => {
+    try { const m = await (store.visit ? store.visit(d, q) : visitLocal(d, q)); savedAt['visit:' + d] = Date.now(); if (d === day) D.visit = m; }
+    catch (e) { if (pend['#' + k] === mine) bad[k] = true; }
+    if (pend['#' + k] === mine) { delete pend[k]; delete pend['#' + k]; }
+    if (d === day) refresh();
+  });
+}
+// 来店チェックを開いている間は、ほかの端末で押した分を早めに取り込む
+function pullVisit() {
+  if (view !== 'visit' || document.hidden || !store || !store.visit || !D.ready) return; const d = day, k = 'visit:' + d, t0 = Date.now();
+  store.get([k]).then((v) => { if (d !== day || savedAt[k] >= t0) return; const o = canon(D.visit); D.visit = v[k] || {}; if (canon(D.visit) !== o) refresh(); }, () => {});
+}
+setInterval(pullVisit, 20000); document.addEventListener('visibilitychange', pullVisit);
 function printView() {
   const t = (p) => { const [a, b] = span(p); return esc(nick(p.n)) + (p.add ? '<small>（追加）</small>' : '') + ' <span class="' + mid(p) + '" style="white-space:nowrap">' + short(a) + '–' + short(b) + '</span>'; };
   const half = (h, name) => {
@@ -239,12 +282,12 @@ function draw() {
   const R = active();
   dirty = false; const f = document.activeElement && document.activeElement.id;
   $('dlabel').textContent = label(day);
-  $('sum').innerHTML = `${role === 'edit' ? '' : '<span class="ro">閲覧のみ</span>　'}出勤 <b>${staff().length}</b>名　予約 <b>${R.length}</b>組 <b>${R.reduce((s, r) => s + r.p, 0)}</b>名${resOf('d').length ? `　7F <b>${active('d').length}</b>組 <b>${sumP(active('d'))}</b>名` : ''}`;
-  $('tools').hidden = role !== 'edit'; $('undo').disabled = !undo.length; $('undo').style.opacity = undo.length ? 1 : .5;
+  $('sum').innerHTML = `${role === 'edit' || view === 'visit' ? '' : '<span class="ro">閲覧のみ</span>　'}出勤 <b>${staff().length}</b>名　予約 <b>${R.length}</b>組 <b>${R.reduce((s, r) => s + r.p, 0)}</b>名${resOf('d').length ? `　7F <b>${active('d').length}</b>組 <b>${sumP(active('d'))}</b>名` : ''}`;
+  $('tools').hidden = role !== 'edit' || view === 'visit'; $('undo').disabled = !undo.length; $('undo').style.opacity = undo.length ? 1 : .5;
   const any = ['am', 'pm'].some((h) => staff().length && ZONES.some(([z]) => layout(h)[z].length)) || six('am') || six('pm'); $('reset').disabled = !any; $('reset').style.opacity = any ? 1 : .5;
   document.body.className = (role === 'edit' ? 'edit' : 'view') + (sel ? ' picking' : '');
   document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.v === view));
-  $('body').innerHTML = view === 'board' ? board() : view === 'time' ? timeline() : printView();
+  $('body').innerHTML = view === 'board' ? board() : view === 'visit' ? visitView() : view === 'time' ? timeline() : printView();
   if (view === 'print') fit();
   $('sheet').hidden = !(sel && view === 'board' && innerWidth <= 760);
   if (sel) $('sheet').innerHTML = `<b>${esc(nick(sel.n))}：配置先を選んでください</b><div>${zones(sel.h).map(([z, l]) => `<button data-to="${sel.h}:${z}">${z[0] === 'k' ? '調理' : ''}${l}</button>`).join('')}<button data-to="${sel.h}:pool">未配置</button></div>`;
@@ -255,14 +298,14 @@ function draw() {
 const refresh = () => { if (drag || (document.activeElement && document.activeElement.dataset.k)) dirty = true; else draw(); };
 const fail = (e) => say('最新の内容を読み込めませんでした。通信を確認し、画面を開き直してください。（' + (e.message || e.code) + '）', true);
 function load() {
-  if (stop) stop(); clearTimeout(late); const d = day, y = plus(d, -1), map = { ['shift:' + d]: 'shift', ['res:' + d]: 'res', ['place:' + d]: 'place', ['sales:' + d]: 'sales', ['sales:' + y]: 'prev', 'conf:nick': 'nick' }, fresh = new Set();
+  if (stop) stop(); clearTimeout(late); const d = day, y = plus(d, -1), map = { ['shift:' + d]: 'shift', ['res:' + d]: 'res', ['place:' + d]: 'place', ['visit:' + d]: 'visit', ['sales:' + d]: 'sales', ['sales:' + y]: 'prev', 'conf:nick': 'nick' }, fresh = new Set();
   D = blank(); draw();
   late = setTimeout(() => { if (!D.ready) say('読み込みに時間がかかっています。通信を確認してください。', true); }, 10000);
   stop = store.watch(Object.keys(map), (k, v, ok) => {
     if (d !== day) return; const f = map[k];
     if (ok) fresh.add(k);
     const old = D[f], was = D.ready;
-    if (!(f === 'place' && busy['place:' + d])) D[f] = v ?? (f === 'place' || f === 'nick' ? {} : null);
+    if (!(f === 'place' && busy['place:' + d])) D[f] = v ?? (f === 'place' || f === 'nick' || f === 'visit' ? {} : null);
     if (!D.ready && fresh.size === Object.keys(map).length) { D.ready = true; clearTimeout(late); if ($('msg').textContent.startsWith('読み込みに')) say(''); }
     if (was !== D.ready || canon(old) !== canon(D[f])) refresh();
   }, fail);
@@ -322,6 +365,8 @@ addEventListener('pointercancel', () => end(false));
 document.addEventListener('touchmove', (e) => { if (drag && drag.live) e.preventDefault(); }, { passive: false });
 $('body').addEventListener('contextmenu', (e) => { if (e.target.closest('.chip')) e.preventDefault(); });
 $('body').addEventListener('click', (e) => {
+  const vb = e.target.closest('[data-vi]'); if (vb) return arrive(vb.dataset.vi);
+  if (e.target.id === 'vtoday') return go(iso(new Date()));
   if (e.target.id === 'doprint') return print();
   if (e.target.id === 'dopdf') return pdf(e.target);
   if (Date.now() - justDragged < 80 || role !== 'edit') return;
@@ -394,7 +439,7 @@ function toDays(t) {
     if (rows.length && isDiv(rows[0])) kind = 'div';
     rows.forEach((r) => { const d = dkey(r['予約年月日']); if (!d || !okT(r['予約時間'])) return bad++;
       const { want, alg } = webNote(r), course = r['コース名(店舗)'] && r['コース名(店舗)'] !== '席のみ' ? r['コース名(店舗)'] : '';
-      (days[d] = days[d] || []).push({ t: r['予約時間'].padStart(5, '0'), d: +r['予約滞在時間'] || 90, p: +r['予約人数'] || 0, c: +r['予約人数(子供)'] || 0, s: r['席名'], n: who(r), w: r['予約ステータスコード'] === '旅行会社' ? '旅行会社' : r['予約サイト'], a: noTel([r['アレルギー'], alg].filter(Boolean).join('／')), m: noTel([r['勤務先'], course, r['予約ノート'], want].filter(Boolean).join('\n')), x: /キャンセル|ノーショウ/.test(r['予約ステータスコード']) ? 1 : +r['予約滞在時間'] >= 600 && r['席名'].split(',').length >= 10 || (kind === 'div' && +r['予約滞在時間'] >= 300 && +r['予約人数'] <= 1 && r['席名'].split(',').length >= 9) ? 2 : 0, ...(kind === 'div' ? { v: 'd' } : {}) }); });
+      (days[d] = days[d] || []).push({ t: r['予約時間'].padStart(5, '0'), d: +r['予約滞在時間'] || 90, p: +r['予約人数'] || 0, c: +r['予約人数(子供)'] || 0, s: r['席名'], n: who(r), w: r['予約ステータスコード'] === '旅行会社' ? '旅行会社' : r['予約サイト'], a: noTel([r['アレルギー'], alg].filter(Boolean).join('／')), m: noTel([r['勤務先'], course, r['予約ノート'], want].filter(Boolean).join('\n')), x: /キャンセル|ノーショウ/.test(r['予約ステータスコード']) ? 1 : +r['予約滞在時間'] >= 600 && r['席名'].split(',').length >= 10 || (kind === 'div' && +r['予約滞在時間'] >= 300 && +r['予約人数'] <= 1 && r['席名'].split(',').length >= 9) ? 2 : 0, ...(r['予約ID'] ? { i: r['予約ID'] } : {}), ...(kind === 'div' ? { v: 'd' } : {}) }); });
     Object.values(days).forEach((L) => L.sort((a, b) => a.t.localeCompare(b.t) || a.s.localeCompare(b.s)));
   } else if (H.includes('営業日') && H.includes('売上実績')) {
     kind = 'sales'; const f = (x) => (x === '' || x == null || isNaN(x) ? null : +x);
@@ -445,7 +490,7 @@ $('modal').addEventListener('click', (e) => {
 /* ---------- 操作ボタン ---------- */
 $('prev').onclick = () => store && shift(-1); $('next').onclick = () => store && shift(1); $('today').onclick = () => store && go(iso(new Date()));
 $('pick').onclick = () => store && calendar(day.slice(0, 7));
-$('nav').onclick = (e) => { if (e.target.dataset.v) { view = e.target.dataset.v; sel = null; draw(); } };
+$('nav').onclick = (e) => { if (e.target.dataset.v) { view = e.target.dataset.v; sel = null; draw(); pullVisit(); } };
 $('undo').onclick = () => { if (undo.length) { D.place = { ...JSON.parse(undo.pop()), nums: D.place.nums }; sel = null; draw(); savePlace(); } };
 /* ---------- 人員追加 ---------- */
 let roster = null, rosterDay = '';
