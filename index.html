@@ -79,6 +79,7 @@ main.vs{flex:1 1 100%;max-width:900px;margin:0 auto}.vhead{position:sticky;top:0
 .other{border:2px solid var(--red);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 @media(max-width:760px){header{padding:10px 12px}.right{margin-left:0}.wrap{padding:12px 12px 230px}.grid,.grid.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>.kit{grid-column:1/-1}.pool>b{width:100%}.pool .chip{width:calc(50% - 3px)}nav{padding:0 2px}nav button{padding:0 4px;font-size:13px;flex:1 1 auto;white-space:nowrap}.vr{grid-template-columns:54px minmax(0,1fr) 96px;gap:8px;padding:10px 4px}}
 @media print{@page{size:A4;margin:8mm}body{background:#fff}body>*:not(#body){display:none!important}#pbar{display:none!important}#body,.pw{padding:0!important;overflow:visible!important}.a4{width:calc(733px / var(--pz,1));zoom:var(--pz,1);min-height:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+rt{font-size:max(10px,.56em);font-weight:400;line-height:1.1;text-align:center;white-space:nowrap;-webkit-user-select:none;user-select:none}.vn .jt{margin-bottom:3px}f-u,ruby{pointer-events:none}rt.g{color:#005f86;font-weight:700;padding:0 3px}
 </style>
 </head>
 <body>
@@ -224,6 +225,106 @@ function chart(v) {
   <div style="display:grid;grid-template-columns:90px minmax(0,1fr)"><div>${seats.map((s, i) => `<div class="row" style="height:${depth[i] * 54}px">${esc(s)}</div>`).join('')}</div><div class="rows" style="background:repeating-linear-gradient(to right,#e0dee1 0 1px,transparent 1px ${100 / hs.length}%)">${top.slice(0, -1).map((y) => `<div style="position:absolute;left:0;right:0;top:${y}px;border-top:1px solid #d3d1d4"></div>`).join('')}${bars.map(({ r, a, i, j, lane }) => `<div class="bar ${r.p >= BIG ? 'y' : /食べログ/.test(r.w) ? 't' : /Google/.test(r.w) ? '' : 's'}" style="left:${(a - from * 60) / W * 100}%;width:calc(${r.d / W * 100}% - 2px);top:${top[i] + lane * 54 + 3}px;height:${i === j ? 48 : top[j + 1] - top[i] - 6}px" title="${esc(r.n)} 様 ${r.p}名${isJT(r) ? '　Japan Ticket' : ''}"><b>${isJT(r) ? `<span class="jt" aria-label="Japan Ticket">${FLAG}JT</span> ` : ''}${esc(r.n)} 様 ${r.p}名</b>${hm(a)}–${hm(a + r.d)}</div>`).join('')}</div></div></div></div>
   ${v ? '' : `<div class="legend" style="margin-top:12px"><span><i class="k"></i>食べログ</span><span><i class="c"></i>Google</span><span><i style="background:#e9e7ea"></i>その他</span><span><i style="background:#ffee8c"></i>${BIG}名様以上</span><span><span class="jt">${FLAG}JT</span> Japan Ticket</span><span>出勤人数は休憩中の方を含みます。</span></div>`}</section>`;
 }
+/* ---------- 外国のお名前のカタカナ読み（目安） ---------- */
+const AS = {}; `a ア,ae エ,an アン,ahn アン,ang アン,ba バ,bae ペ,baek ペク,bai バイ,baik ペク,ban バン,bang バン,bao バオ,bin ビン,bing ビン,bo ボ,boo ブ,bui ブイ,byun ビョン,byung ビョン,cai ツァイ,cao ツァオ,cha チャ,chae チェ,chai チャイ,chan チャン,chang チャン,chao チャオ,chau チャウ,che チェ,cheah チア,chee チー,chen チェン,cheng チェン,cheon チョン,cheong チョン,cheuk チュク,cheung チョン,chi チ,chia チア,chiang チアン,chien チエン,chin チン,ching チン,chiu チウ,cho チョ,choe チェ,choi チェ,chong チョン,choo チュ,chou チョウ,chow チャウ,chu チュ,chua チュア,chui チョイ,chul チョル,chun チュン,chung チュン,cui ツイ,da ダ,dai ダイ,dang ダン,deng デン,ding ディン,do ド,dong ドン,du ドゥ,duan ドゥアン,eom オム,eui ウィ,eum ウム,eun ウン,fan ファン,fang ファン,fei フェイ,feng フォン,fong フォン,fu フー,fung フォン,ga ガ,gan ガン,gang カン,gao ガオ,geum クム,gil ギル,gim キム,go コ,goh ゴー,gong ゴン,goo ク,gu ク,guan グアン,guk グク,guo グオ,gwak クァク,gwon クォン,gyu ギュ,gyeong ギョン,ha ハ,hae ヘ,hai ハイ,hak ハク,han ハン,hang ハン,hao ハオ,he ヘ,hee ヒ,heo ホ,heung フン,hew ヒュー,ho ホー,hoang ホアン,hon ホン,hong ホン,hoon フン,hou ホウ,hsieh シエ,hsu シュー,hu フー,hua ホア,huang ホアン,hui ホイ,hun フン,hung フン,huynh フイン,hwa ファ,hwan ファン,hwang ファン,hye ヘ,hyejoo ヘジュ,hyeon ヒョン,hyo ヒョ,hyuk ヒョク,hyun ヒョン,hyung ヒョン,il イル,im イム,in イン,jae ジェ,jang チャン,jay ジェイ,jeon チョン,jeong チョン,jeung ジュン,ji ジ,jia ジア,jian ジエン,jiang ジアン,jie ジエ,jin ジン,jing ジン,jo チョ,jong ジョン,joo ジュ,joon ジュン,joong ジュン,ju ジュ,jun ジュン,jung チョン,kam カム,kan カン,kang カン,ke クー,keung キョン,khoo クー,ki キ,kim キム,kit キット,ko コ,koh コー,kong コン,koo ク,ku ク,kuan クアン,kuk クク,kum クム,kung クン,kuo クオ,kwak クァク,kwan クァン,kwang クァン,kwok クォック,kwon クォン,kwong クォン,kyu ギュ,kyung ギョン,lai ライ,lam ラム,lan ラン,lau ラウ,law ロー,le レ,lee リー,lei レイ,leong リョン,leung リョン,li リー,lian リエン,liang リアン,liao リャオ,liew リュウ,lim リム,lin リン,ling リン,liu リュウ,lo ロー,loh ロー,loke ローク,long ロン,loo ルー,low ロー,lu ルー,lui ルイ,luo ルオ,luong ルオン,luu ルー,ly リー,ma マー,mai マイ,mak マク,man マン,mei メイ,meng モン,mi ミ,min ミン,ming ミン,mo モ,mok モク,mook ムク,moon ムン,mun ムン,mung ムン,myung ミョン,myeong ミョン,na ナ,nam ナム,neo ネオ,ng ン,nga ガー,ngai ガイ,ngan ガン,ngo ゴー,ngoc ゴック,nguyen グエン,noh ノ,oh オ,ok オク,on オン,ong オン,ooi ウイ,pak パク,pan パン,pang パン,park パク,pei ペイ,peng ポン,pham ファム,phan ファン,phung フン,poon プーン,pyo ピョ,qi チー,qian チエン,qiao チャオ,qin チン,qing チン,qiu チウ,quach クアック,ra ラ,ran ラン,rang ラン,ren レン,rhee リ,rim リム,roh ノ,ryu リュ,san サン,sang サン,se セ,seo ソ,seok ソク,seol ソル,seon ソン,seong ソン,seow シャオ,seung スン,sha シャー,shan シャン,shao シャオ,she シェ,shen シェン,sheng ション,shi シー,shih シー,shim シム,shin シン,shu シュー,sia シア,sim シム,sin シン,sio シオ,siu シウ,so ソ,soh ソー,sohn ソン,sok ソク,son ソン,song ソン,soo ス,su スー,suh ソ,suk スク,sul ソル,sun スン,sung ソン,tae テ,tai タイ,tak タク,tam タム,tan タン,tang タン,tay テイ,teng トン,teo テオ,teoh テオ,thi ティ,tian ティエン,tien ティエン,tin ティン,ting ティン,to トー,toh トー,tong トン,tran チャン,trinh チン,truong チュオン,tsai ツァイ,tsang ツァン,tse ツェー,tseng ツェン,tsoi チョイ,tsui チョイ,tung トン,uk ウク,ung ウン,vo ヴォー,vu ヴー,wah ワー,wai ワイ,wan ワン,wang ワン,wei ウェイ,wen ウェン,weng ウォン,whang ファン,wing ウィン,won ウォン,wong ウォン,woo ウ,wook ウク,woon ウン,wu ウー,xi シー,xia シア,xiang シアン,xiao シャオ,xie シエ,xin シン,xing シン,xiong ション,xu シュー,xuan シュエン,xue シュエ,yam ヤム,yan イェン,yang ヤン,yao ヤオ,yap ヤップ,ye イエ,yee イー,yeh イエ,yen イェン,yeo ヨ,yeol ヨル,yeon ヨン,yeong ヨン,yeung ヨン,yi イ,yim イム,yin イン,ying イン,yip イップ,yiu イウ,yong ヨン,yoo ユ,yoon ユン,you ユー,young ヨン,yu ユ,yuan ユエン,yue ユエ,yuen ユン,yui ユイ,yuk ユク,yum ヨム,yun ユン,yung ユン,zeng ツェン,zhan ジャン,zhang ジャン,zhao ジャオ,zhen ジェン,zheng ジョン,zhong ジョン,zhou ジョウ,zhu ジュー,zhuang ジュアン,zi ズー,zou ゾウ`.split(',').forEach((x) => { const [a, b] = x.trim().split(' '); AS[a] = b; });
+// よくある欧米などのお名前（つづりの規則では読みにくいもの）
+const EN = {}; `adam アダム,adams アダムス,ahmad アフマド,ahmed アフメド,alexander アレクサンダー,ali アリ,allen アレン,anderson アンダーソン,andrew アンドリュー,anna アンナ,anthony アンソニー,baker ベイカー,bailey ベイリー,barnes バーンズ,bell ベル,bennett ベネット,berry ベリー,best ベスト,brown ブラウン,byrne バーン,campbell キャンベル,carter カーター,charles チャールズ,chris クリス,clark クラーク,clarke クラーク,cohen コーエン,cole コール,collins コリンズ,cook クック,cooper クーパー,cox コックス,cruz クルーズ,daniel ダニエル,david デイビッド,davies デイビス,davis デイビス,edwards エドワーズ,emily エミリー,emma エマ,evans エバンス,fernandez フェルナンデス,vidal ビダル,al アル,el エル,bin ビン,fiona フィオナ,fisher フィッシャー,foster フォスター,garcia ガルシア,george ジョージ,gonzalez ゴンザレス,gray グレイ,green グリーン,griffin グリフィン,hall ホール,harris ハリス,harrison ハリソン,hernandez エルナンデス,hill ヒル,howard ハワード,hughes ヒューズ,jack ジャック,jackson ジャクソン,jake ジェイク,james ジェームズ,jenny ジェニー,john ジョン,johnson ジョンソン,jones ジョーンズ,joseph ジョセフ,kelly ケリー,kevin ケビン,khan カーン,king キング,knight ナイト,kumar クマール,lacoste ラコステ,lacroix ラクロワ,laura ローラ,lewis ルイス,liam リアム,lopez ロペス,lucas ルーカス,maria マリア,mark マーク,martin マーティン,martinez マルティネス,mary メアリー,matthew マシュー,michael マイケル,miller ミラー,mitchell ミッチェル,mohamed モハメド,mohammed モハメド,moore ムーア,morgan モーガン,morris モリス,murphy マーフィー,murray マレー,nelson ネルソン,nguyen グエン,o'leary オリアリー,oleary オリアリー,parker パーカー,patel パテル,paul ポール,paulo パウロ,perez ペレス,peter ピーター,phillips フィリップス,price プライス,quinn クイン,reed リード,richard リチャード,roberts ロバーツ,robert ロバート,robinson ロビンソン,rodriguez ロドリゲス,rogers ロジャース,rose ローズ,ross ロス,russell ラッセル,ryan ライアン,sanchez サンチェス,sarah サラ,schmidt シュミット,scott スコット,shah シャー,shaw ショー,shirley シャーリー,silva シルバ,simon サイモン,singh シン,smith スミス,stewart スチュワート,taylor テイラー,thomas トーマス,thompson トンプソン,tom トム,turner ターナー,tyler タイラー,walker ウォーカー,ward ウォード,watson ワトソン,white ホワイト,william ウィリアム,williams ウィリアムズ,wilson ウィルソン,wood ウッド,wright ライト,young ヤング,tours ツアーズ,tour ツアー,travel トラベル,japan ジャパン,group グループ,family ファミリー,`.split(',').forEach((x) => { const [a, b] = x.trim().split(' '); EN[a] = b; });
+const VOW = { a: 'アカガサザタダナハバパマヤラワ', i: 'イキギシジチヂニヒビピミ_リ_', u: 'ウクグスズツヅヌフブプムユル_', e: 'エケゲセゼテデネヘベペメ_レ_', o: 'オコゴソゾトドノホボポモヨロ_' }, CON = ['', 'k', 'g', 's', 'z', 't', 'd', 'n', 'h', 'b', 'p', 'm', 'y', 'r', 'w'];
+const SY = { ...Object.fromEntries(Object.entries({ sh: 'シャ,シ,シュ,シェ,ショ', ch: 'チャ,チ,チュ,チェ,チョ', j: 'ジャ,ジ,ジュ,ジェ,ジョ', f: 'ファ,フィ,フ,フェ,フォ', v: 'バ,ビ,ブ,ベ,ボ', ts: 'ツァ,ツィ,ツ,ツェ,ツォ', t: 'タ,ティ,トゥ,テ,ト', d: 'ダ,ディ,ドゥ,デ,ド', w: 'ワ,ウィ,ウ,ウェ,ウォ', y: 'ヤ,イ,ユ,イェ,ヨ', kw: 'クァ,クィ,ク,クェ,クォ', gw: 'グァ,グィ,グ,グェ,グォ', ny: 'ニャ,ニ,ニュ,ニェ,ニョ' }).flatMap(([c, s]) => s.split(',').map((k, i) => [c + 'aiueo'[i], k]))) };
+CON.forEach((c, i) => 'aiueo'.split('').forEach((v) => { if (!SY[c + v]) SY[c + v] = VOW[v][i]; }));
+'k,g,n,h,b,p,m,r'.split(',').forEach((c) => [['ya', 'ャ'], ['yu', 'ュ'], ['yo', 'ョ']].forEach(([y, k]) => { SY[c + y] = VOW.i[CON.indexOf(c)] + k; }));
+const END = { k: 'ク', g: 'グ', s: 'ス', z: 'ズ', t: 'ト', d: 'ド', n: 'ン', m: 'ム', h: '', b: 'ブ', p: 'プ', r: 'ル', w: 'ウ', y: 'イ', f: 'フ', v: 'ブ', j: 'ジ', sh: 'シュ', ch: 'チ', ts: 'ツ', kw: 'ク', gw: 'グ', ny: 'ン' };
+function spell(w) { // つづりの規則で読む
+  let s = w;
+  [[/sch/g, 'sh'], [/tch/g, 'ch'], [/ph/g, 'f'], [/(gn|ñ)(?=[aeiou])/g, 'ny'], [/gli(?=[aeou])/g, 'ri'], [/lh(?=[aeou])/g, 'ry'], [/gi(?=[aou])/g, 'j'], [/cci(?=[aou])/g, 'ch'], [/ci(?=[aou])/g, 'ch'], [/cc(?=[ei])/g, 'ch'], [/ck/g, 'k'], [/ch(?=[lr])/g, 'k'], [/th/g, 's'], [/kh/g, 'k'], [/gh/g, 'g'], [/dh/g, 'd'], [/bh/g, 'b'], [/wh/g, 'w'], [/qu(?=[aeo])/g, 'kw'], [/qu/g, 'k'], [/q/g, 'k'], [/x$/g, 'kkusu'], [/x/g, 'kus'], [/c(?=[eiy])/g, 's'], [/c(?!h)/g, 'k'], [/zz/g, 'ts'], [/([aeiou])\1/g, '$1-'], [/ea|ee/g, 'i-'], [/ou|oo/g, 'u-'], [/au(?=.)/g, 'o-'], [/er$/, 'a-'], [/(ar|or|ir|ur)(?=[^aeiouyr-]|$)/g, (m) => ({ ar: 'a-', or: 'o-', ir: 'a-', ur: 'a-' })[m]], [/er(?=[^aeiouyr-])/g, 'a-'], [/([^aeiou-])e$/, '$1'], [/y$/, 'i-'], [/([^aeiou-])y(?=[^aeiou-])/g, '$1i'], [/([bdfgklmprstvz])\1/g, (m, c) => ('kpt'.includes(c) ? 'Q' : '') + c], [/nn/g, 'n-n'], [/l/g, 'r']].forEach(([a, b]) => { s = s.replace(a, b); });
+  s = s.replace('n-n', 'Nn').replace(/m(?=[bp])/g, 'N'); let o = '';
+  while (s) {
+    let hit = ''; for (const n of [3, 2, 1]) if (SY[s.slice(0, n)] && SY[s.slice(0, n)] !== '_') { hit = s.slice(0, n); break; }
+    if (hit) { o += SY[hit]; s = s.slice(hit.length); continue; }
+    if (s[0] === '-') { if (o && !o.endsWith('ー')) o += 'ー'; s = s.slice(1); continue; }
+    if (s[0] === 'Q') { o += 'ッ'; s = s.slice(1); continue; } if (s[0] === 'N') { o += 'ン'; s = s.slice(1); continue; }
+    const c = END[s.slice(0, 2)] != null ? s.slice(0, 2) : s[0]; o += END[c] || ''; s = s.slice(c.length);
+  }
+  return o;
+}
+const cut = (w) => { // アジアの音のつながりに分ける（例：hayeon → ha + yeon）
+  const go = (i) => { if (i === w.length) return []; for (let n = Math.min(7, w.length - i); n > 1; n--) { const a = w.slice(i, i + n); if (AS[a]) { const r = go(i + n); if (r) return [a, ...r]; } } return null; };
+  const r = go(0); return r && r.length > 1 && r.length < 4 ? r : null;
+};
+const JP = /^(?:(?:[kgsztdnhbpmr]|ky|gy|sh|ch|j|ny|hy|by|py|my|ry|ts|f|w|y)?[aiueo]|n(?![aiueoy]))+$/;
+function word(w) {
+  if (w[0] === '_') return 'エー,ビー,シー,ディー,イー,エフ,ジー,エイチ,アイ,ジェイ,ケー,エル,エム,エヌ,オー,ピー,キュー,アール,エス,ティー,ユー,ブイ,ダブリュー,エックス,ワイ,ゼット'.split(',')[w.charCodeAt(1) - 97] || '';
+  if (EN[w]) return EN[w]; if (AS[w]) return AS[w];
+  const p = cut(w), asia = /eo|eu|oo|ae|ye|hw|hy|zh|x|q|ng|ee|[iu]a[on]|lij|[aeiou]n[jhsy]|^(mei|wan|jia|yu|xia|min)/;
+  if (p && asia.test(w)) return p.map((a) => AS[a]).join('');
+  if (JP.test(w)) return spell(w);
+  if (/^[^aeiouy]+$/.test(w)) return w.length < 4 ? [...w].map((c) => 'エー,ビー,シー,ディー,イー,エフ,ジー,エイチ,アイ,ジェイ,ケー,エル,エム,エヌ,オー,ピー,キュー,アール,エス,ティー,ユー,ブイ,ダブリュー,エックス,ワイ,ゼット'.split(',')[c.charCodeAt(0) - 97] || '').join('') : spell(w);
+  return spell(w);
+}
+const HS = { 이: 'イ', 박: 'パク', 김: 'キム', 최: 'チェ', 정: 'チョン', 임: 'イム', 백: 'ペク', 배: 'ペ' };
+function hangul(s) {
+  if (HS[s]) return HS[s];
+  const C = ['カガ', 'カ', 'ナ', 'タダ', 'タ', 'ラ', 'マ', 'パバ', 'パ', 'サ', 'サ', 'ア', 'チジ', 'チ', 'チ', 'カ', 'タ', 'パ', 'ハ'], row = 'アカガサザタダナハバパマヤラワ', V = ['a', 'e', 'ya', 'ye', 'o', 'e', 'yo', 'ye', 'o', 'wa', 'we', 'we', 'yo', 'u', 'wo', 'we', 'wi', 'yu', 'u', 'wi', 'i'], T = ['', 'ク', 'ク', 'ク', 'ン', 'ン', 'ン', 'ッ', 'ル', 'ク', 'ム', 'ル', 'ル', 'ル', 'プ', 'ル', 'ム', 'プ', 'プ', 'ッ', 'ッ', 'ン', 'ッ', 'ッ', 'ク', 'ッ', 'プ', 'ッ'];
+  let o = '', open = false;
+  for (const ch of s) {
+    const x = ch.charCodeAt(0) - 0xac00; if (x < 0 || x > 11171) { o += ch; open = false; continue; }
+    const c = Math.floor(x / 588), v = V[Math.floor(x / 28) % 21], t = T[x % 28], p = C[c], k = p.length > 1 && open ? p[1] : p[0];
+    if (k === 'チ' || k === 'ジ') { const j = { a: 'ャ', ya: 'ャ', e: 'ェ', ye: 'ェ', we: 'ェ', o: 'ョ', yo: 'ョ', wo: 'ョ', u: 'ュ', yu: 'ュ', wi: 'ュィ', wa: 'ャ', i: '' }[v]; o += k + j; }
+    else if (v[0] === 'w') { o += k === 'ア' ? { wa: 'ワ', we: 'ウェ', wo: 'ウォ', wi: 'ウィ' }[v] : k === 'ハ' ? { wa: 'ファ', we: 'フェ', wo: 'フォ', wi: 'フィ' }[v] : VOW.u[row.indexOf(k)] + { wa: 'ァ', we: 'ェ', wo: 'ォ', wi: 'ィ' }[v]; }
+    else if (v[0] === 'y') { o += k === 'ア' ? { ya: 'ヤ', yu: 'ユ', yo: 'ヨ', ye: 'イェ' }[v] : k === 'サ' ? { ya: 'シャ', yu: 'シュ', yo: 'ショ', ye: 'シェ' }[v] : v === 'ye' ? VOW.e[row.indexOf(k)] : VOW.i[row.indexOf(k)] + { ya: 'ャ', yu: 'ュ', yo: 'ョ' }[v]; }
+    else o += VOW[v][row.indexOf(k)]; 
+    o += t; open = !t || 'ンムル'.includes(t);
+  }
+  return o;
+}
+// 姓だけで漢字1〜2字の、中国語圏のお名前（日本の姓と重なるものは入れない）
+const ZH = Object.fromEntries([...'陳チェン王ワン劉リュウ張ジャン黃ホアン黄ホアン李リー吳ウー呉ウー楊ヤン蔡ツァイ許シュー鄭ジェン謝シエ郭グオ洪ホン邱チウ曾ツェン曽ツェン廖リャオ賴ライ頼ライ徐シュー周ジョウ葉イエ蘇スー莊ジュアン荘ジュアン呂リュー江ジアン何ホー蕭シャオ羅ルオ高ガオ潘パン簡ジエン朱ジュー鍾ジョン鐘ジョン彭ポン游ヨウ詹ジャン胡フー施シー沈シェン余ユー盧ルー梁リアン趙ジャオ顏イェン柯クー翁ウォン魏ウェイ孫スン戴ダイ范ファン方ファン宋ソン鄧ドン杜ドゥ傅フー侯ホウ曹ツァオ薛シュエ丁ディン卓ジュオ阮グエン馬マー董ドン唐タン溫ウェン藍ラン蔣ジアン蒋ジアン石シー古グー紀ジー姚ヤオ連リエン馮フォン歐オウ欧オウ程チョン湯タン田ティエン康カン姜ジアン汪ワン白バイ鄒ゾウ尤ヨウ巫ウー辜グー來ライ韋ウェイ'.matchAll(/(.)([ァ-ー]+)/g)].map((m) => [m[1], m[2]]));
+function foreign(n) { // カタカナ読み。英字・ハングルのないお名前は空
+  if (/[가-힣]/.test(n)) return n.split(/\s+/).map(hangul).join(' ');
+  if (/[ァ-ヶ]/.test(n)) return '';
+  if (!/[A-Za-zÀ-ɏＡ-Ｚａ-ｚ]/.test(n)) return ZH[n] || '';
+  return n.normalize('NFKC').replace(/ı/g, 'i').replace(/ø/gi, 'o').replace(/ß/g, 'ss').normalize('NFD').replace(/s\u0327/gi, 'sh').replace(/c\u0327/gi, 's').replace(/[\u0300-\u036f]/g, '').replace(/[’＇`]/g, "'").toLowerCase()
+    .replace(/[a-z']+/g, (w) => w.length === 1 && n.trim().length > 1 ? word('_' + w).trim() : word(EN[w] ? w : w.replace(/'/g, ''))).replace(/[.\-_]+/g, ' ').trim();
+}
+/* ---------- 漢字のふりがな（来店チェックのタブだけ） ---------- */
+const HAN = /[一-龥々\uf900-\ufaff]/, FU = {}, WD = { 月: 'げつ', 火: 'か', 水: 'すい', 木: 'もく', 金: 'きん', 土: 'ど', 日: 'にち' };
+`道頓堀ビル店 どうとんぼりびるてん,道頓堀 どうとんぼり,配置ボード はいちぼーど,配置先 はいちさき,配置表 はいちひょう,配置 はいち,未配置 みはいち,全員未配置 ぜんいんみはいち,全員 ぜんいん,来店 らいてん,来店予定 らいてんよてい,来店済み らいてんずみ,予約 よやく,予約停止 よやくていし,予約人数 よやくにんずう,時間帯 じかんたい,印刷 いんさつ,今日 きょう,昨日 きのう,本日 ほんじつ,出勤 しゅっきん,出勤人数 しゅっきんにんずう,出勤者 しゅっきんしゃ,前半 ぜんはん,後半 こうはん,使用 しよう,案内 あんない,調理場 ちょうりば,調理 ちょうり,人員追加 じんいんついか,人員 じんいん,追加 ついか,前に まえに,前の日 まえのひ,前の まえの,前へ まえへ,次の つぎの,戻す もどす,戻し もどし,戻り もどり,戻る もどる,最初 さいしょ,直す なおす,直し なおし,表示名 ひょうじめい,表示 ひょうじ,取り込み とりこみ,取り込む とりこむ,取り込め とりこめ,取り込ま とりこま,取り込 とりこ,取り消す とりけす,取り消せ とりけせ,取り消し とりけし,取り とり,予算 よさん,売上 うりあげ,人件費率 じんけんひりつ,累計 るいけい,月次 げつじ,締め しめ,日報 にっぽう,税抜 ぜいぬき,値は あたいは,値に あたいに,値 あたい,書き換え かきかえ,空欄 くうらん,同じ おなじ,同時 どうじ,時刻 じこく,時間 じかん,押す おす,押し おし,一度 いちど,間違え まちがえ,読み込み よみこみ,読み込め よみこめ,読み込ん よみこん,読み よみ,読め よめ,少し すこし,待って まって,動かし うごかし,動かす うごかす,入力 にゅうりょく,入り はいり,入ってい はいってい,入る はいる,入れ いれ,席未定 せきみてい,席 せき,組 くみ,名 めい,様 さま,名様以上 めいさまいじょう,以上 いじょう,以外 いがい,子様 こさま,休憩中 きゅうけいちゅう,休憩 きゅうけい,方を かたを,方 かた,含み ふくみ,食べログ たべろぐ,食べ たべ,飲み放題 のみほうだい,飲み のみ,緑 みどり,紫 むらさき,黄色 きいろ,止めて とめて,全文 ぜんぶん,見る みる,見て みて,長い ながい,省略 しょうりゃく,続き つづき,画面 がめん,確認 かくにん,内容 ないよう,保存 ほぞん,通信 つうしん,名前 なまえ,名簿 めいぼ,下から したから,選ぶ えらぶ,選ん えらん,選べ えらべ,開始 かいし,終了 しゅうりょう,担当 たんとう,閉じる とじる,開いて ひらいて,開く ひらく,開き ひらき,一覧 いちらん,店長 てんちょう,本部長 ほんぶちょう,部長 ぶちょう,次長 じちょう,課長 かちょう,副店長 ふくてんちょう,社長 しゃちょう,料理長 りょうりちょう,消して けして,消え きえ,消せ けせ,消す けす,変えられ かえられ,変わり かわり,呼び名 よびな,日付 ひづけ,最新 さいしん,接続 せつぞく,操作 そうさ,合言葉 あいことば,閲覧 えつらん,お名前なし おなまえなし,事前決済済み じぜんけっさいずみ,事前決済 じぜんけっさい,現地決済 げんちけっさい,合計金額 ごうけいきんがく,合計 ごうけい,旅行会社 りょこうがいしゃ,添乗員 てんじょういん,引率者 いんそつしゃ,引率 いんそつ,幹事様 かんじさま,幹事 かんじ,連絡先 れんらくさき,連絡 れんらく,支払方法 しはらいほうほう,支払い しはらい,支払 しはらい,後日請求 ごじつせいきゅう,後日 ごじつ,請求 せいきゅう,当日 とうじつ,当日注文 とうじつちゅうもん,注文 ちゅうもん,豚玉 ぶたたま,生徒 せいと,先生 せんせい,大人 おとな,小学生 しょうがくせい,中学生 ちゅうがくせい,未就学児 みしゅうがくじ,男子 だんし,女子 じょし,男性 だんせい,女性 じょせい,人数変更 にんずうへんこう,人数 にんずう,変更 へんこう,最終確認済み さいしゅうかくにんずみ,最終確認 さいしゅうかくにん,確認済み かくにんずみ,済み ずみ,同席同食 どうせきどうしょく,同席 どうせき,同食 どうしょく,掘りごたつ席 ほりごたつせき,掘りごたつ ほりごたつ,椅子 いす,指定 してい,希望 きぼう,鉄板 てっぱん,階段 かいだん,特選食い倒れ とくせんくいだおれ,粉もん こなもん,大阪粉もん おおさかこなもん,学生旅行 がくせいりょこう,学生 がくせい,祝日 しゅくじつ,体験 たいけん,誕生日 たんじょうび,記念日 きねんび,禁煙 きんえん,喫煙 きつえん,団体 だんたい,手数料 てすうりょう,現金 げんきん,電話 でんわ,料理 りょうり,海鮮 かいせん,対応 たいおう,離乳食 りにゅうしょく,車椅子 くるまいす,日ごと ひごと,別々 べつべつ,別に べつに,他の ほかの,件 けん,年 ねん,等 など,この日 このひ,全部 ぜんぶ,全員配置 ぜんいんはいち,予約者 よやくしゃ,漢字 かんじ,省い はぶい,多い おおい,一部 いちぶ,付い つい,付け つけ,準備 じゅんび,目安 めやす,英字 えいじ,その他 そのた,他 ほか,税込 ぜいこみ,炒め いため,土、 ど、,日、 にち、,分 ぶん,紙 かみ,日は ひは,日の ひの,人の ひとの,人が ひとが,人を ひとを,人 ひと`.split(',').forEach((x) => { const i = x.lastIndexOf(' '); FU[x.slice(0, i).trim()] = x.slice(i + 1); });
+const DAYR = { 1: 'ついたち', 2: 'ふつか', 3: 'みっか', 4: 'よっか', 5: 'いつか', 6: 'むいか', 7: 'なのか', 8: 'ようか', 9: 'ここのか', 10: 'とおか', 14: 'じゅうよっか', 20: 'はつか', 24: 'にじゅうよっか' };
+const CNT = { 時間: 'じかん', 時台: 'じだい', 名様以上: 'めいさまいじょう', 名様: 'めいさま', 名以上: 'めいいじょう', 組: 'くみ', 名: 'めい', 階席: 'かいせき', 階: 'かい', 席: 'せき', 時: 'じ', 分後: 'ふんご', 分前: 'ふんまえ', 分: 'ふん', 月: 'がつ', 円: 'えん', 件: 'けん', 人: 'にん', 年: 'ねん', 回: 'かい', 枚: 'まい', 個: 'こ', 本: 'ほん', 歳: 'さい', 才: 'さい', 号: 'ごう' };
+const rbf = (s, y) => `<ruby>${esc(s)}<rt class="f">${esc(y)}</rt></ruby>`;
+// 送りがなを外して、漢字の上だけに付ける
+function put1(w, y) { let a = 0, b = 0; const K = /[ぁ-ゖァ-ヶー]/; while (a < w.length && K.test(w[a]) && hira(w[a]) === y[a]) a++; while (b < w.length - a && K.test(w[w.length - 1 - b]) && hira(w[w.length - 1 - b]) === y[y.length - 1 - b]) b++; const m = w.slice(a, w.length - b); return HAN.test(m) ? esc(w.slice(0, a)) + rbf(m, y.slice(a, y.length - b)) + esc(b ? w.slice(-b) : '') : esc(w); }
+const hira = (s) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96));
+const furiRe = (K) => new RegExp('（([月火水木金土日])）|(\\d{1,2})日(?!本)|([\\d０-９])(' + Object.keys(CNT).sort((a, b) => b.length - a.length).join('|') + ')|' + K.sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')).join('|'), 'g');
+const reFU = furiRe(Object.keys(FU)), reOf = new WeakMap();
+function furiHtml(t, r) {
+  const y = r && r.y; let re = reFU; if (y) { re = reOf.get(r); if (!re) reOf.set(r, re = furiRe([...new Set([...Object.keys(FU), ...Object.keys(y)])])); }
+  let o = '', i = 0; re.lastIndex = 0; if (WD[t.trim()]) return t.replace(t.trim(), rbf(t.trim(), WD[t.trim()]));
+  for (let m; (m = re.exec(t));) {
+    o += esc(t.slice(i, m.index)); i = m.index + m[0].length;
+    if (m[1]) o += '（' + rbf(m[1], WD[m[1]]) + '）'; else if (m[2]) o += DAYR[+m[2]] ? rbf(m[0], DAYR[+m[2]]) : m[2] + rbf('日', 'にち');
+    else if (m[4]) { const d = +m[3].normalize('NFKC'), c = m[4]; o += m[3] + rbf(c, c[0] === '階' && d === 3 ? CNT[c].replace('か', 'が') : c[0] === '分' && [0, 1, 3, 4, 6, 8].includes(d) ? CNT[c].replace('ふ', 'ぷ') : CNT[c]); }
+    else o += put1(m[0], FU[m[0]] || y[m[0]]);
+  }
+  return o + esc(t.slice(i));
+}
+function furi(root) {
+  if (root.nodeType === 3) root = root.parentNode; if (!root || !root.isConnected) return;
+  const w = document.createTreeWalker(root, 4), L = []; while (w.nextNode()) if (HAN.test(w.currentNode.data)) L.push(w.currentNode);
+  L.forEach((n) => { const p = n.parentElement; if (!p || p.closest('ruby,f-u,style,script,#ghost')) return; const b = p.closest('[data-y]'), h = furiHtml(n.data, b && D.res && D.res[+b.dataset.y]); if (!h.includes('<ruby')) return; const e = document.createElement('f-u'); e.innerHTML = h; n.replaceWith(e); });
+}
+// お客様のお名前
+const gname = (r) => { const g = HAN.test(r.n) ? (r.k ? '' : ZH[r.n] || '') : /^[ァ-ヶー・\s]+$/.test(r.n) ? '' : r.k || foreign(r.n); return g ? `<ruby>${esc(r.n)}<rt class="g">${esc(g)}</rt></ruby>` : HAN.test(r.n) && r.k ? rbf(r.n, hira(r.k)) : esc(r.n); };
+const yid = (r) => 'data-y="' + (D.res || []).indexOf(r) + '"';
+/* 漢字の読みは、CSVを取り込む端末だけが辞書（約18MB）を読み込んで調べ、結果を一緒に保存する */
+let kuro = null;
+const tokenizer = () => kuro || (kuro = lib('kuromoji/kuromoji.js').then(() => new Promise((ok, ng) => window.kuromoji.builder({ dicPath: 'kuromoji/dict/' }).build((e, t) => (e ? ng(e) : ok(t))))).catch((e) => { kuro = null; throw e; }));
+function words(tk, text) { const o = {}; text.split('\n').forEach((l) => { if (!HAN.test(l) || (!/[ぁ-んァ-ヶ]/.test(l) && l.length > 14)) return; tk.tokenize(l).forEach((t) => { const s = t.surface_form; if (HAN.test(s) && t.reading && t.reading !== '*' && !FU[s] && !(CNT[s] && s.length < 2) && !WD[s]) o[s] = hira(t.reading); }); }); return o; }
+async function readings(r) { // 取り込んだ内容に読みを足す
+  if (r.kind !== 'res' && r.kind !== 'div') return;
+  const tk = await tokenizer();
+  Object.values(r.days).flat().forEach((x) => { const y = words(tk, [HAN.test(x.n) && !x.k && !ZH[x.n] ? x.n : '', x.c && typeof x.c === 'string' ? x.c : '', x.a, x.m].filter(Boolean).join('\n')); if (Object.keys(y).length) x.y = y; });
+}
 /* ---------- 来店チェック ---------- */
 // 予約IDで覚える。IDのない古い取り込み分は、時刻とお名前で覚える
 const visitIds = () => { const m = new Map(), c = {}; (D.res || []).forEach((r) => { const k = [r.v || '', r.t, r.n].join('|').slice(0, 70); c[k] = (c[k] || 0) + 1; m.set(r, [...(r.i ? ['i' + r.i] : []), k + (c[k] > 1 ? '#' + c[k] : '')]); }); return m; };
@@ -232,7 +333,7 @@ const cameAt = (ids) => { const k = ids.find((x) => day + x in pend); return k ?
 function visitView() {
   const ids = visitIds(), now = iso(new Date()), row = (r) => {
     const id = ids.get(r), at = cameAt(id), ng = bad[day + id[0]];
-    return `<div class="vr ${at ? 'done' : ''} ${r.p >= BIG ? 'big' : ''} ${isJT(r) ? 'isjt' : ''}"><div class="vt"><b>${esc(r.t)}</b><span>${r.p}名</span></div><div class="vn">${isJT(r) ? `<span class="jt">${FLAG}Japan Ticket</span><br>` : ''}<b>${esc(r.n)} 様</b>${r.c ? '（お子様' + r.c + '名）' : ''}<u>席 ${esc(seatText(r.s))}</u>${r.a ? `<small class="al">アレルギー等：${esc(r.a)}</small>` : ''}${memo(r.m)}${ng ? '<small class="al" role="alert">保存できませんでした。もう一度押してください。</small>' : ''}</div><button class="vb" id="v_${esc(id[0])}" data-vi="${esc(id[0])}" aria-pressed="${!!at}" aria-label="${esc(r.t + ' ' + r.n)} 様 ご来店">${at ? `✓ ${esc(at)}<span>ご来店済み</span>` : 'ご来店'}</button></div>`;
+    return `<div ${yid(r)} class="vr ${at ? 'done' : ''} ${r.p >= BIG ? 'big' : ''} ${isJT(r) ? 'isjt' : ''}"><div class="vt"><b>${esc(r.t)}</b><span>${r.p}名</span></div><div class="vn">${isJT(r) ? `<span class="jt">${FLAG}Japan Ticket</span><br>` : ''}<b>${gname(r)} 様</b>${r.c ? '（お子様' + r.c + '名）' : ''}<u>席 ${esc(seatText(r.s))}</u>${r.a ? `<small class="al">アレルギー等：${esc(r.a)}</small>` : ''}${memo(r.m)}${ng ? '<small class="al" role="alert">保存できませんでした。もう一度押してください。</small>' : ''}</div><button class="vb" id="v_${esc(id[0])}" data-vi="${esc(id[0])}" aria-pressed="${!!at}" aria-label="${esc(r.t + ' ' + r.n)} 様 ご来店">${at ? `✓ ${esc(at)}<span>ご来店済み</span>` : 'ご来店'}</button></div>`;
   };
   const sec = (v) => { const R = active(v), C = R.filter((r) => cameAt(ids.get(r))); return { R, C, h: `<b>${C.length}</b>／${R.length}組　<b>${sumP(C)}</b>／${sumP(R)}名` }; }, m = sec(), d = sec('d');
   if (!D.res && !D.ready) return '<div class="wrap"><main class="vs"><section class="card">読み込んでいます…</section></main></div>';
@@ -288,6 +389,7 @@ function draw() {
   document.body.className = (role === 'edit' ? 'edit' : 'view') + (sel ? ' picking' : '');
   document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.v === view));
   $('body').innerHTML = view === 'board' ? board() : view === 'visit' ? visitView() : view === 'time' ? timeline() : printView();
+  if (view === 'visit') furi($('body'));
   if (view === 'print') fit();
   $('sheet').hidden = !(sel && view === 'board' && innerWidth <= 760);
   if (sel) $('sheet').innerHTML = `<b>${esc(nick(sel.n))}：配置先を選んでください</b><div>${zones(sel.h).map(([z, l]) => `<button data-to="${sel.h}:${z}">${z[0] === 'k' ? '調理' : ''}${l}</button>`).join('')}<button data-to="${sel.h}:pool">未配置</button></div>`;
@@ -414,6 +516,8 @@ const clean = (s) => s.replace(/[\s\u3000]+/g, ' ').trim();
 const noTel = (s) => s.replace(/[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+/g, '').replace(/(?:電話番号\s*)?\+?\d[\d\-() ]{8,}\d/g, '').replace(/\n{2,}/g, '\n').trim();
 const dkey = (s) => { const m = s.match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/); return m && m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0'); };
 const who = (r) => { const s = clean(r['氏名(姓)'] || r['氏名カナ(セイ)']); return (/^.[.．]?$/.test(s) && /^[A-Za-zＡ-Ｚａ-ｚ]/.test(s) ? clean(s + ' ' + r['氏名(名)']) : s) || 'お名前なし'; };
+// CSVのフリガナ（「グーグル ヨヤク」などの仮の値は使わない）
+const kana = (r) => { const k = clean(r['氏名カナ(セイ)'] || ''), n = clean(r['氏名(姓)'] || ''); return n && k !== n && k.length > 1 && !/^グーグル/.test(k) && /^[ァ-ヶー・\s]+$/.test(k) && !/^[ァ-ヶー]+$/.test(n) ? { k } : {}; };
 const okT = (t) => /^\d{1,2}:\d{2}$/.test(t);
 // 予約サイトの備考から、店舗で必要なことだけを取り出す
 function webNote(r) {
@@ -439,7 +543,7 @@ function toDays(t) {
     if (rows.length && isDiv(rows[0])) kind = 'div';
     rows.forEach((r) => { const d = dkey(r['予約年月日']); if (!d || !okT(r['予約時間'])) return bad++;
       const { want, alg } = webNote(r), course = r['コース名(店舗)'] && r['コース名(店舗)'] !== '席のみ' ? r['コース名(店舗)'] : '';
-      (days[d] = days[d] || []).push({ t: r['予約時間'].padStart(5, '0'), d: +r['予約滞在時間'] || 90, p: +r['予約人数'] || 0, c: +r['予約人数(子供)'] || 0, s: r['席名'], n: who(r), w: r['予約ステータスコード'] === '旅行会社' ? '旅行会社' : r['予約サイト'], a: noTel([r['アレルギー'], alg].filter(Boolean).join('／')), m: noTel([r['勤務先'], course, r['予約ノート'], want].filter(Boolean).join('\n')), x: /キャンセル|ノーショウ/.test(r['予約ステータスコード']) ? 1 : +r['予約滞在時間'] >= 600 && r['席名'].split(',').length >= 10 || (kind === 'div' && +r['予約滞在時間'] >= 300 && +r['予約人数'] <= 1 && r['席名'].split(',').length >= 9) ? 2 : 0, ...(r['予約ID'] ? { i: r['予約ID'] } : {}), ...(kind === 'div' ? { v: 'd' } : {}) }); });
+      (days[d] = days[d] || []).push({ t: r['予約時間'].padStart(5, '0'), d: +r['予約滞在時間'] || 90, p: +r['予約人数'] || 0, c: +r['予約人数(子供)'] || 0, s: r['席名'], n: who(r), ...kana(r), w: r['予約ステータスコード'] === '旅行会社' ? '旅行会社' : r['予約サイト'], a: noTel([r['アレルギー'], alg].filter(Boolean).join('／')), m: noTel([r['勤務先'], course, r['予約ノート'], want].filter(Boolean).join('\n')), x: /キャンセル|ノーショウ/.test(r['予約ステータスコード']) ? 1 : +r['予約滞在時間'] >= 600 && r['席名'].split(',').length >= 10 || (kind === 'div' && +r['予約滞在時間'] >= 300 && +r['予約人数'] <= 1 && r['席名'].split(',').length >= 9) ? 2 : 0, ...(r['予約ID'] ? { i: r['予約ID'] } : {}), ...(kind === 'div' ? { v: 'd' } : {}) }); });
     Object.values(days).forEach((L) => L.sort((a, b) => a.t.localeCompare(b.t) || a.s.localeCompare(b.s)));
   } else if (H.includes('営業日') && H.includes('売上実績')) {
     kind = 'sales'; const f = (x) => (x === '' || x == null || isNaN(x) ? null : +x);
@@ -451,7 +555,9 @@ function toDays(t) {
   return { kind, days, first: k[0], last: k[k.length - 1], n: rows.length - bad, bad };
 }
 async function importText(text, tell) {
-  const r = toDays(text), set = {}; Object.entries(r.days).forEach(([d, v]) => { set[r.kind + ':' + d] = v; });
+  const r = toDays(text), set = {}; let miss = '';
+  if (REMOTE || !window.claude) try { if (tell && !kuro && /res|div/.test(r.kind)) tell(); await readings(r); } catch (e) { miss = '（来店チェックのふりがなは一部付いていません）'; }
+  Object.entries(r.days).forEach(([d, v]) => { set[r.kind + ':' + d] = v; });
   if (r.kind === 'res' || r.kind === 'div') { // 同じ日の、もう一方の店舗の予約は残す
     const K = Object.keys(r.days), old = await store.get(K.map((d) => 'res:' + d)), dv = r.kind === 'div';
     K.forEach((d) => { delete set['div:' + d]; set['res:' + d] = [...r.days[d], ...(old['res:' + d] || []).filter((x) => (x.v === 'd') !== dv)]; });
@@ -461,11 +567,11 @@ async function importText(text, tell) {
     M.forEach((m) => { const c = { ...(C[m] || {}) }; Object.entries(r.days).filter(([d]) => 'cal:' + d.slice(0, 7) === m).forEach(([d, v]) => { const L = v.filter((x) => !x.x); c[d] = { ...(c[d] || {}), ...(r.kind === 'shift' ? { s: v.length } : r.kind === 'div' ? { dp: sumP(L) } : { g: L.length, p: L.reduce((q, x) => q + x.p, 0), b: v.some((x) => x.x === 2) ? 1 : 0 }) }; }); set[m] = c; });
   }
   await store.save(set, tell);
-  return `${{ shift: 'シフト', res: '予約', div: '7F Diversityの予約', sales: '売上' }[r.kind]}を取り込みました：${label(r.first)}〜${label(r.last)}　${r.n}件${r.bad ? '（読めなかった行 ' + r.bad + '件）' : ''}`;
+  return `${{ shift: 'シフト', res: '予約', div: '7F Diversityの予約', sales: '売上' }[r.kind]}を取り込みました：${label(r.first)}〜${label(r.last)}　${r.n}件${r.bad ? '（読めなかった行 ' + r.bad + '件）' : ''}${miss}`;
 }
 $('csv').addEventListener('change', async (e) => {
   const out = [], files = [...e.target.files]; let err = false; e.target.value = ''; if (!store || role !== 'edit') return;
-  for (const f of files) try { say('取り込んでいます…'); out.push(await importText(decode(await f.arrayBuffer()), (i, n) => say(f.name + ' を取り込んでいます… ' + i + '/' + n))); } catch (x) { err = true; out.push(f.name + '：' + (x.message || x.code)); }
+  for (const f of files) try { say('取り込んでいます…'); out.push(await importText(decode(await f.arrayBuffer()), (i, n) => say(n ? f.name + ' を取り込んでいます… ' + i + '/' + n : 'ふりがなを準備しています…（最初の1回だけ、少し時間がかかります）'))); } catch (x) { err = true; out.push(f.name + '：' + (x.message || x.code)); }
   roster = null; load(); say(out.join('\n'), err);
 });
 
