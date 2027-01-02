@@ -30,13 +30,14 @@ main{flex:999 1 640px;display:flex;flex-direction:column;gap:14px}
 .card{background:#fff;border-radius:8px;padding:12px 14px 14px}h2{font-size:19px}
 .top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}.top small{color:var(--sub);font-size:14px}
 .pool{flex:1 1 100%;min-height:50px;border:2px dashed #c9c7ca;border-radius:6px;padding:4px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pool.rest{border-color:var(--red)}
-.pool .chip{width:116px}
+.cw{position:relative;width:100%}.pool .cw{width:116px}
+.mb{position:absolute;right:-5px;top:-5px;width:20px;height:20px;padding:0;border:1px solid #8a878b;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;touch-action:manipulation;-webkit-touch-callout:none}.mb::before{content:'';position:absolute;inset:-6px -5px -9px -9px}.mb svg{width:10px;height:10px;pointer-events:none}.mb.has{background:var(--red);border-color:var(--red);color:#fff}.chip .mm{font-size:11px;line-height:1.3;font-weight:700;color:#7a1c38;overflow-wrap:anywhere;border-top:1px dashed #b9a3aa;margin-top:2px;padding-top:2px}.edit .cw .chip>b{padding-right:6px}.a4 .mm{font-size:.88em;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,2.3fr);gap:8px}.grid.g6{grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,2.1fr)}
 .six{height:44px;padding:0 16px;border:1px solid var(--red);border-radius:6px;background:#fff;color:var(--red);font-weight:700}.six[aria-pressed=true]{border-color:#a9a6aa;color:var(--ink);font-weight:400}
 .col{display:flex;flex-direction:column;gap:6px}
 .zone{flex:1 0 auto;background:var(--zone);border-radius:6px;padding:7px;display:flex;flex-direction:column;gap:5px;min-height:62px}
-.zone>div{display:flex;justify-content:space-between;font-size:15px}.zone>div span{font-size:12px;color:var(--sub)}
-.kz{flex-flow:row wrap;align-items:center;min-height:50px;padding:5px 7px}.kz>div{width:34px;font-size:14px}.kz>div span{display:none}.kz .chip{width:112px}
+.zone>div:not(.cw){display:flex;justify-content:space-between;font-size:15px}.zone>div:not(.cw) span{font-size:12px;color:var(--sub)}
+.kz{flex-flow:row wrap;align-items:center;min-height:50px;padding:5px 7px}.kz>div:not(.cw){width:34px;font-size:14px}.kz>div:not(.cw) span{display:none}.kz .cw{width:112px}
 .over{background:#f0cfd8!important}.picking .zone,.picking .pool{box-shadow:inset 0 0 0 2px #d79aab;cursor:pointer}
 .chip{min-height:42px;width:100%;padding:3px 8px;text-align:left;border:1px solid #a9a6aa;border-radius:5px;background:#fff;line-height:1.25;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .chip em{font-style:normal;font-size:12px}.m15 em,.m16 em{display:inline-block;color:#fff;font-weight:700;border-radius:3px;padding:0 5px;margin-left:-3px}.m15 em{background:#1f7a3d}.m16 em{background:#6a3fa0}.legend i.g15{background:#1f7a3d}.legend i.g16{background:#6a3fa0}
@@ -77,7 +78,7 @@ main.vs{flex:1 1 100%;max-width:900px;margin:0 auto}.vhead{position:sticky;top:0
 .vr{display:grid;grid-template-columns:62px minmax(0,1fr) 112px;gap:10px;align-items:center;padding:10px 8px;border-bottom:1px solid #d3d1d4}.vr.big,.vr.isjt{border-radius:5px;margin-bottom:3px}.vt b{display:block;font-size:19px;line-height:1.2}.vt span{font-size:16px}.vn b{font-size:17px;overflow-wrap:anywhere}.vn u{text-decoration:none;display:block;font-size:14px}.vn small{display:block;font-size:13px;white-space:pre-line;overflow-wrap:anywhere}.vn summary{font-size:13px;padding:8px 0;cursor:pointer}
 .vb{height:64px;width:100%;border:2px solid var(--red);border-radius:8px;background:#fff;color:var(--red);font-size:18px;font-weight:700;line-height:1.2;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.vb span{display:block;font-size:12px}.vb[aria-pressed=true]{background:#1f7a3d;border-color:#1f7a3d;color:#fff}.vr.done:not(.big){background:#eaf4ed}
 .other{border:2px solid var(--red);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-@media(max-width:760px){header{padding:10px 12px}.right{margin-left:0}.wrap{padding:12px 12px 230px}.grid,.grid.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>.kit{grid-column:1/-1}.pool>b{width:100%}.pool .chip{width:calc(50% - 3px)}nav{padding:0 2px}nav button{padding:0 4px;font-size:13px;flex:1 1 auto;white-space:nowrap}.vr{grid-template-columns:54px minmax(0,1fr) 96px;gap:8px;padding:10px 4px}}
+@media(max-width:760px){header{padding:10px 12px}.right{margin-left:0}.wrap{padding:12px 12px 230px}.grid,.grid.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>.kit{grid-column:1/-1}.pool>b{width:100%}.pool .cw{width:calc(50% - 3px)}nav{padding:0 2px}nav button{padding:0 4px;font-size:13px;flex:1 1 auto;white-space:nowrap}.vr{grid-template-columns:54px minmax(0,1fr) 96px;gap:8px;padding:10px 4px}}
 @media print{@page{size:A4;margin:8mm}body{background:#fff}body>*:not(#body){display:none!important}#pbar{display:none!important}#body,.pw{padding:0!important;overflow:visible!important}.a4{width:calc(733px / var(--pz,1));zoom:var(--pz,1);min-height:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .vn .jt{margin-bottom:3px}.vn rt{font-size:11px;font-weight:400;line-height:1.1;text-align:center;white-space:nowrap;-webkit-user-select:none;user-select:none}.vn rt.g{color:#005f86;font-weight:700}
 </style>
@@ -181,7 +182,9 @@ function layout(h) {
 }
 
 /* ---------- 表示 ---------- */
-const chip = (h) => (p) => { const [a, b] = span(p); return `<button class="chip ${p.p === 'キッチン' ? 'k' : p.p === 'カウンター' ? 'c' : ''} ${mid(p)} ${sel && sel.h === h && sel.n === p.n ? 'on' : ''}" data-h="${h}" data-n="${esc(p.n)}" title="${esc(p.n)}"><b>${esc(nick(p.n))}${p.add ? '<i class="plus">追加</i>' : ''}</b><span><em>${hm(a)}</em>–${hm(b)}</span></button>`; };
+const memoOf = (h, n) => ((((D.place && D.place.memo) || {})[h]) || {})[n] || '';
+const PLUS = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>', PEN = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 9l.6-2.4L7 1.200l1.800 1.800L3.400 8.400z" fill="currentColor"/></svg>';
+const chip = (h) => (p) => { const [a, b] = span(p), m = memoOf(h, p.n); return `<div class="cw"><button class="chip ${p.p === 'キッチン' ? 'k' : p.p === 'カウンター' ? 'c' : ''} ${mid(p)} ${sel && sel.h === h && sel.n === p.n ? 'on' : ''}" data-h="${h}" data-n="${esc(p.n)}" title="${esc(p.n)}"><b>${esc(nick(p.n))}${p.add ? '<i class="plus">追加</i>' : ''}</b><span><em>${hm(a)}</em>–${hm(b)}</span>${m ? `<span class="mm">${esc(m)}</span>` : ''}</button>${role === 'edit' ? `<button class="mb ${m ? 'has' : ''}" aria-label="${esc(nick(p.n))} の${m ? 'メモを直す' : 'メモを追加'}">${m ? PEN : PLUS}</button>` : ''}</div>`; };
 // 7階（CHIBO Diversity）の予約は v:'d'。別枠で表示し、道頓堀ビル店の人数には入れない
 const DIV = '7F Diversity 予約';
 const resOf = (v) => (D.res || []).filter((r) => (r.v === 'd') === (v === 'd'));
@@ -338,9 +341,9 @@ function pullVisit() {
 }
 setInterval(pullVisit, 20000); document.addEventListener('visibilitychange', pullVisit);
 function printView() {
-  const t = (p) => { const [a, b] = span(p); return esc(nick(p.n)) + (p.add ? '<small>（追加）</small>' : '') + ' <span class="' + mid(p) + '" style="white-space:nowrap">' + short(a) + '–' + short(b) + '</span>'; };
+  const tt = (h) => (p) => { const [a, b] = span(p); return esc(nick(p.n)) + (p.add ? '<small>（追加）</small>' : '') + ' <span class="' + mid(p) + '" style="white-space:nowrap">' + short(a) + '–' + short(b) + '</span>' + (memoOf(h, p.n) ? ' <span class="mm">【' + esc(memoOf(h, p.n)) + '】</span>' : ''); };
   const half = (h, name) => {
-    const L = layout(h), first = [...L.info.map(t), ...(L.guide.length ? ['<b>【ご案内】</b>', ...L.guide.map(t)] : [])], fl = zones(h).filter(([z]) => z[0] === 'f'), cols = [first, ...fl.map(([z]) => L[z].map(t))], kit = [];
+    const t = tt(h), L = layout(h), first = [...L.info.map(t), ...(L.guide.length ? ['<b>【ご案内】</b>', ...L.guide.map(t)] : [])], fl = zones(h).filter(([z]) => z[0] === 'f'), cols = [first, ...fl.map(([z]) => L[z].map(t))], kit = [];
     kitchen.forEach(([z, l]) => { if (L[z].length) L[z].forEach((p, i) => kit.push([i ? '' : l, t(p)])); });
     const n = Math.max(4, kit.length, ...cols.map((c) => c.length));
     return `<table><tr><th style="width:15%">${name}　インフォメ</th>${fl.map(([, l]) => `<th>${l}</th>`).join('')}<th style="width:5.5%"></th><th style="width:17%">調理場</th></tr>${Array.from({ length: n }, (_, i) => `<tr>${cols.map((c) => `<td>${c[i] || ''}</td>`).join('')}<td><b>${kit[i] ? kit[i][0] : ''}</b></td><td>${kit[i] ? kit[i][1] : ''}</td></tr>`).join('')}</table>${L.pool.length ? `<div>未配置：${L.pool.map(t).join('、')}</div>` : ''}`;
@@ -418,7 +421,8 @@ function toggle6(h) {
 }
 
 /* ---------- 指・マウスで動かす ---------- */
-const at = (x, y) => { const e = document.elementFromPoint(x, y); return { z: e && e.closest('[data-z]'), c: e && e.closest('.chip') }; };
+const chipAt = (e) => { const w = e.closest('.cw'); return w ? w.querySelector('.chip') : e.closest('.chip'); }; // ＋の上からでも、つかんで動かせる
+const at = (x, y) => { const e = document.elementFromPoint(x, y); return { z: e && e.closest('[data-z]'), c: e && chipAt(e) }; };
 function lift() { drag.live = true; drag.el.classList.add('lift'); $('ghost').textContent = nick(drag.n); $('ghost').hidden = false; ghost(); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} }
 function ghost() { $('ghost').style.left = drag.x - 34 + 'px'; $('ghost').style.top = drag.y - 46 + 'px'; document.querySelectorAll('.over').forEach((e) => e.classList.remove('over')); const z = at(drag.x, drag.y).z; if (z && z.dataset.z.startsWith(drag.h)) z.classList.add('over'); }
 function end(drop) {
@@ -429,7 +433,7 @@ function end(drop) {
 let justDragged = 0;
 function auto() { if (!drag || !drag.live) return; const m = 70; if (drag.y < m) scrollBy(0, -9); else if (drag.y > innerHeight - m) scrollBy(0, 9); ghost(); drag.raf = requestAnimationFrame(auto); }
 $('body').addEventListener('pointerdown', (e) => {
-  const c = e.target.closest('.chip'); if (!c || role !== 'edit' || e.button || !e.isPrimary) return;
+  const c = chipAt(e.target); if (!c || role !== 'edit' || e.button || !e.isPrimary) return;
   drag = { el: c, h: c.dataset.h, n: c.dataset.n, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, touch: e.pointerType === 'touch', id: e.pointerId };
   if (drag.touch) drag.t = setTimeout(() => { if (drag) { lift(); auto(); } }, 220);
 });
@@ -440,7 +444,7 @@ addEventListener('pointermove', (e) => {
 addEventListener('pointerup', (e) => { if (drag && e.pointerId === drag.id) end(true); });
 addEventListener('pointercancel', () => end(false));
 document.addEventListener('touchmove', (e) => { if (drag && drag.live) e.preventDefault(); }, { passive: false });
-$('body').addEventListener('contextmenu', (e) => { if (e.target.closest('.chip')) e.preventDefault(); });
+$('body').addEventListener('contextmenu', (e) => { if (e.target.closest('.cw')) e.preventDefault(); });
 $('body').addEventListener('click', (e) => {
   const vb = e.target.closest('[data-vi]'); if (vb) return arrive(vb.dataset.vi);
   if (e.target.id === 'vtoday') return go(iso(new Date()));
@@ -448,7 +452,8 @@ $('body').addEventListener('click', (e) => {
   if (e.target.id === 'dopdf') return pdf(e.target);
   if (Date.now() - justDragged < 80 || role !== 'edit') return;
   const b6 = e.target.closest('[data-six]'); if (b6) return toggle6(b6.dataset.six);
-  const c = e.target.closest('.chip'), z = e.target.closest('[data-z]');
+  const c = chipAt(e.target), z = e.target.closest('[data-z]');
+  if (!sel && e.target.closest('.mb')) return memoBox(c.dataset.h, c.dataset.n);
   if (sel && z && !(c && c.dataset.h === sel.h && c.dataset.n === sel.n) && !(c && z.dataset.z.split(':')[0] !== sel.h)) return put(sel.h, sel.n, z.dataset.z);
   if (c) sel = sel && sel.h === c.dataset.h && sel.n === c.dataset.n ? null : { h: c.dataset.h, n: c.dataset.n }; else if (sel) sel = null; else return;
   draw();
@@ -620,6 +625,24 @@ $('add').onclick = () => {
   loadRoster().then(() => { if (d === day) list(); }).catch(() => { if ($('alist')) $('alist').textContent = '名簿を読み込めませんでした。名前を入力すれば追加できます。'; });
 };
 
+/* ---------- メンバーのメモ ---------- */
+function memoBox(h, n) {
+  if (!D.ready) return say('読み込み中です。少し待ってから押してください。');
+  const d = day, p = staff().find((x) => x.n === n), o = h === 'am' ? 'pm' : 'am', nm = { am: '前半', pm: '後半' }, both = p && halves(p).length > 1, m = memoOf(h, n), m2 = both ? memoOf(o, n) : '';
+  $('modal').innerHTML = `<form class="box" role="dialog" aria-label="メモ"><h2>${esc(nick(n))} のメモ</h2><p style="margin:4px 0 10px">${label(d)}　${nm[h]}</p><label for="mt">メモ（40文字まで）</label><input id="mt" maxlength="40" autocomplete="off" value="${esc(m)}">
+  ${both ? `<label class="rad" style="margin-top:10px"><input type="checkbox" id="mboth" ${m && m === m2 ? 'checked' : ''}>${nm[o]}にも同じメモを付ける</label>${m2 && m2 !== m ? `<p style="margin:6px 0 0;font-size:13px">今の${nm[o]}のメモ：${esc(m2)}</p>` : ''}` : ''}
+  <div class="opts" style="margin-top:14px"><button class="go">保存する</button>${m ? '<button type="button" class="sec" id="mdel">メモを消す</button>' : ''}<button type="button" class="sec" id="mclose">閉じる</button></div></form>`;
+  $('modal').hidden = false; $('mt').focus();
+  const close = () => { $('modal').hidden = true; }, keep = (v) => {
+    close(); if (d !== day) return say('日付が変わったため、メモは保存していません。もう一度入力してください。', 1);
+    const M = { am: { ...((D.place.memo || {}).am || {}) }, pm: { ...((D.place.memo || {}).pm || {}) } }, same = both && $('mboth').checked, old = JSON.stringify(D.place.memo || {});
+    (same ? [h, o] : [h]).forEach((x) => { if (v) M[x][n] = v; else delete M[x][n]; });
+    if (JSON.stringify(M) === old) return;
+    undo.push(JSON.stringify(D.place)); if (undo.length > 30) undo.shift(); D.place = { ...D.place, memo: M }; say(''); draw(); savePlace();
+  };
+  $('mclose').onclick = close; if ($('mdel')) $('mdel').onclick = () => keep('');
+  $('modal').querySelector('form').onsubmit = (e) => { e.preventDefault(); keep($('mt').value.replace(/\s+/g, ' ').trim()); };
+}
 function restart(hs) {
   if (!D.ready) return say('読み込み中です。少し待ってから押してください。');
   undo.push(JSON.stringify(D.place)); if (undo.length > 30) undo.shift();
@@ -627,7 +650,7 @@ function restart(hs) {
   D.place = q; sel = null; say((hs.length > 1 ? '前半と後半' : hs[0] === 'am' ? '前半' : '後半') + 'を全員未配置に戻しました。「1つ前に戻す」で取り消せます。'); draw(); savePlace();
 }
 $('reset').onclick = () => {
-  $('modal').innerHTML = `<div class="box" role="dialog" aria-label="最初からやり直す"><h2>最初からやり直す</h2><p>${label(day)}の配置を消して、全員を「未配置」に戻します。シフト・予約・予算などの入力は消えません。</p><div class="opts"><button class="go" data-r="am,pm">前半・後半とも</button><button class="sec" data-r="am">前半だけ</button><button class="sec" data-r="pm">後半だけ</button><button class="sec" data-r="">やめる</button></div></div>`;
+  $('modal').innerHTML = `<div class="box" role="dialog" aria-label="最初からやり直す"><h2>最初からやり直す</h2><p>${label(day)}の配置を消して、全員を「未配置」に戻します。シフト・予約・メモ・予算などの入力は消えません。</p><div class="opts"><button class="go" data-r="am,pm">前半・後半とも</button><button class="sec" data-r="am">前半だけ</button><button class="sec" data-r="pm">後半だけ</button><button class="sec" data-r="">やめる</button></div></div>`;
   $('modal').hidden = false; $('modal').querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { $('modal').hidden = true; if (b.dataset.r) restart(b.dataset.r.split(',')); }; });
 };
 $('names').onclick = () => {
